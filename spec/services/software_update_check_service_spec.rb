@@ -246,7 +246,7 @@ RSpec.describe SoftwareUpdateCheckService do
   end
 
   context 'when using the default update checking API' do
-    let(:update_check_url) { 'https://api.joinmastodon.org/update-check' }
+    let(:update_check_url) { 'https://api.univ.town/api/v1/update-check' }
 
     it_behaves_like 'when the feature is enabled'
   end
