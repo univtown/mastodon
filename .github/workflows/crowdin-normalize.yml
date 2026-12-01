@@ -1,0 +1,40 @@
+name: Crowdin / Normalize translations
+
+on:
+  push:
+    branches:
+      - 'i18n'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  normalize:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Ruby environment
+        uses: ./.github/actions/setup-ruby
+
+      - name: Normalize locale files
+        env:
+          RAILS_ENV: test
+        run: bin/i18n-tasks normalize
+
+      - name: Commit normalized locale files
+        run: |
+          if [ -n "$(git status --porcelain config/locales-glitch/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add config/locales-glitch/
+            git commit -m "Normalize i18n locale files"
+            git push
+          fi
