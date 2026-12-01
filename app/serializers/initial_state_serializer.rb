@@ -47,7 +47,6 @@ class InitialStateSerializer < ActiveModel::Serializer
       store[:reduce_motion]     = object_account_user.setting_reduce_motion
       store[:disable_swiping]   = object_account_user.setting_disable_swiping
       store[:disable_hover_cards] = object_account_user.setting_disable_hover_cards
-      store[:show_interaction_counts] = object_account_user.setting_show_interaction_counts
       store[:advanced_layout]   = object_account_user.setting_advanced_layout
       store[:use_blurhash]      = object_account_user.setting_use_blurhash
       store[:use_pending_items] = object_account_user.setting_use_pending_items
@@ -57,7 +56,8 @@ class InitialStateSerializer < ActiveModel::Serializer
       store[:emoji_style]       = object_account_user.settings['web.emoji_style']
       store[:display_own_boosts] = object_account_user.setting_display_own_boosts
       store[:display_own_posts] = object_account_user.setting_display_own_posts
-      store[:wrapstodon]        = wrapstodon
+      store[:show_stats_in_feed] = object_account_user.settings['web.show_stats_in_feed']
+      store[:wrapstodon] = wrapstodon
     else
       store[:auto_play_gif] = Setting.auto_play_gif
       store[:display_media] = Setting.display_media

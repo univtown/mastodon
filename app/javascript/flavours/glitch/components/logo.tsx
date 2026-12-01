@@ -2,13 +2,17 @@ import type React from 'react';
 
 import classNames from 'classnames';
 
+import IconLogoSvg from '@/images/logo-symbol-icon.svg?react';
+import WordmarkLogoSvg from '@/images/logo-symbol-wordmark.svg?react';
 import logo from '@/images/logo.svg';
+import UnivTownLogoSvg from '@/images/univtown.svg?react';
 
 export const WordmarkLogo: React.FC = () => (
-  <svg viewBox='0 0 261 66' className='logo logo--wordmark' role='img'>
-    <title>Mastodon</title>
-    <use xlinkHref='#logo-symbol-wordmark' />
-  </svg>
+  <WordmarkLogoSvg
+    className='logo logo--wordmark'
+    role='img'
+    aria-label='UnivTown'
+  />
 );
 
 export const IconLogo: React.FC<React.ComponentPropsWithRef<'svg'>> = ({
@@ -16,17 +20,27 @@ export const IconLogo: React.FC<React.ComponentPropsWithRef<'svg'>> = ({
   role = 'img',
   ...otherProps
 }) => (
-  <svg
-    viewBox='0 0 79 79'
+  <IconLogoSvg
     className={classNames('logo logo--icon', className)}
     role={role}
+    aria-label={role !== 'presentation' ? 'UnivTown' : undefined}
     {...otherProps}
-  >
-    {role !== 'presentation' && <title>Mastodon</title>}
-    <use xlinkHref='#logo-symbol-icon' />
-  </svg>
+  />
 );
 
 export const SymbolLogo: React.FC = () => (
-  <img src={logo} alt='Mastodon' className='logo logo--icon' />
+  <img src={logo} alt='UnivTown' className='logo logo--icon' />
+);
+
+export const UnivTownLogo: React.FC<React.ComponentPropsWithRef<'svg'>> = ({
+  className,
+  role = 'img',
+  ...otherProps
+}) => (
+  <UnivTownLogoSvg
+    className={classNames('logo logo--icon', className)}
+    role={role}
+    aria-label={role !== 'presentation' ? 'UnivTown' : undefined}
+    {...otherProps}
+  />
 );

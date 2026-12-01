@@ -12,21 +12,13 @@ RSpec.describe UserSettings do
       it 'returns default value' do
         expect(subject[:always_send_emails]).to be false
       end
-
-      it 'shows interaction counts by default' do
-        expect(subject[:'web.show_interaction_counts']).to be true
-      end
     end
 
     context 'when setting is set' do
-      let(:json) { { default_language: 'fr', 'web.show_interaction_counts': false } }
+      let(:json) { { default_language: 'fr' } }
 
       it 'returns value' do
         expect(subject[:default_language]).to eq 'fr'
-      end
-
-      it 'returns the explicit interaction count preference' do
-        expect(subject[:'web.show_interaction_counts']).to be false
       end
     end
 
@@ -71,12 +63,13 @@ RSpec.describe UserSettings do
 
   describe '#update' do
     before do
-      subject.update(always_send_emails: true, default_language: 'fr', default_privacy: nil)
+      subject.update(always_send_emails: true, default_language: 'fr', default_privacy: nil, display_own_boosts: true)
     end
 
     it 'updates values' do
       expect(subject[:always_send_emails]).to be true
       expect(subject[:default_language]).to eq 'fr'
+      expect(subject[:display_own_boosts]).to be true
     end
 
     it 'does not set values that are nil' do

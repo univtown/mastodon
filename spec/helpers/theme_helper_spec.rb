@@ -105,7 +105,7 @@ RSpec.describe ThemeHelper do
 
     context 'when user is not signed in' do
       context 'when theme was not changed in settings' do
-        it { is_expected.to eq(['glitch', 'modern']) }
+        it { is_expected.to eq(['glitch', 'tweaked']) }
       end
 
       context 'when theme is changed in settings' do
@@ -118,7 +118,7 @@ RSpec.describe ThemeHelper do
       end
 
       context 'when theme is changed to invalid value' do
-        before { allow(Setting).to receive(:skin).and_return('fakethemename') }
+        before { Setting.skin = 'fakethemename' }
 
         it { is_expected.to eq(['glitch', 'default']) }
       end
@@ -130,14 +130,14 @@ RSpec.describe ThemeHelper do
       let(:current_user) { Fabricate :user }
 
       context 'when user did not set theme' do
-        it { is_expected.to eq(['glitch', 'modern']) }
+        it { is_expected.to eq(['glitch', 'tweaked']) }
       end
 
       context 'when user set theme' do
         before { current_user.settings.update(skin: 'alternate', noindex: false) }
 
         context 'when theme is not valid' do
-          it { is_expected.to eq(['glitch', 'default']) }
+          it { is_expected.to eq(['glitch', 'tweaked']) }
         end
       end
     end

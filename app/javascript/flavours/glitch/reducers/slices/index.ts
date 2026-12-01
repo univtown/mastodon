@@ -4,6 +4,7 @@ import { composer } from './composer';
 import { emojis } from './emojis';
 import { profileEdit } from './profile_edit';
 import { scrollLockStack } from './scrollLockStack';
+import { univtown } from './univtown';
 
 export const sliceReducers = {
   annualReport,
@@ -12,4 +13,5 @@ export const sliceReducers = {
   emojis,
   profileEdit,
   scrollLockStack,
+  univtown,
 };

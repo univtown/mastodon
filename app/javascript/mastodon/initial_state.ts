@@ -19,7 +19,6 @@ interface InitialStateMeta {
   missing_alt_text_modal?: boolean;
   disable_swiping?: boolean;
   disable_hover_cards?: boolean;
-  show_interaction_counts?: boolean;
   disabled_account_id?: string;
   display_media: string;
   domain: string;
@@ -53,6 +52,7 @@ interface InitialStateMeta {
   sso_redirect: string;
   status_page_url: string;
   terms_of_service_enabled: boolean;
+  show_stats_in_feed: boolean;
   emoji_style?: string;
   wrapstodon?: InitialStateWrapstodon | null;
 }
@@ -119,7 +119,6 @@ export const deleteModal = getMeta('delete_modal');
 export const missingAltTextModal = getMeta('missing_alt_text_modal');
 export const disableSwiping = getMeta('disable_swiping');
 export const disableHoverCards = getMeta('disable_hover_cards');
-export const showInteractionCounts = getMeta('show_interaction_counts') ?? true;
 export const disabledAccountId = getMeta('disabled_account_id');
 export const displayMedia = getMeta('display_media');
 export const domain = getMeta('domain');
@@ -155,6 +154,7 @@ export const statusPageUrl = getMeta('status_page_url');
 export const sso_redirect = getMeta('sso_redirect');
 export const termsOfServiceEnabled = getMeta('terms_of_service_enabled');
 export const wrapstodon = getMeta('wrapstodon');
+export const showStatsInFeed = getMeta('show_stats_in_feed');
 
 const displayNames =
   // Intl.DisplayNames can be undefined in old browsers
