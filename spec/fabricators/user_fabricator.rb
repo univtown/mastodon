@@ -15,15 +15,15 @@ Fabricator(:user) do
 end
 
 Fabricator(:admin_user, from: :user) do
-  role UserRole.find_by(name: 'Admin')
+  role { UserRole.find_by(name: 'Admin') }
 end
 
 Fabricator(:moderator_user, from: :user) do
-  role UserRole.find_by(name: 'Moderator')
+  role { UserRole.find_by(name: 'Moderator') }
 end
 
 Fabricator(:owner_user, from: :user) do
-  role UserRole.find_by(name: 'Owner')
+  role { UserRole.find_by(name: 'Owner') }
 end
 
 Fabricator(:private_user, from: :user) do

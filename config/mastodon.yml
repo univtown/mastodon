@@ -11,7 +11,7 @@ shared:
     api_url: <%= ENV.fetch('DONATION_CAMPAIGNS_URL', nil)&.to_json %>
     environment: <%= ENV.fetch('DONATION_CAMPAIGNS_ENVIRONMENT', nil)&.to_json %>
   source:
-    base_url: <%= ENV.fetch('SOURCE_BASE_URL', 'https://git.univ.town')&.to_json %>
+    base_url: <%= ENV.fetch('SOURCE_BASE_URL') { 'https://git.univ.town/univtown/mastodon' if ENV['GITHUB_REPOSITORY'].blank? }&.to_json %>
     repository: <%= ENV.fetch('GITHUB_REPOSITORY', 'univtown/mastodon') %>
     tag: <%= ENV.fetch('SOURCE_TAG', nil) %>
   version:
@@ -19,3 +19,5 @@ shared:
     prerelease: <%= ENV.fetch('MASTODON_VERSION_PRERELEASE', nil)&.to_json %>
 test:
   experimental_features: <%= [ENV.fetch('EXPERIMENTAL_FEATURES', nil), 'testing_only'].compact.join(',') %>
+  univtown_api:
+    base_url: <%= ENV.fetch('UNIVTOWN_API_BASE_URL', nil).to_s.strip.sub(%r{/+\z}, '').presence&.to_json %>

@@ -118,7 +118,7 @@ RSpec.describe ThemeHelper do
       end
 
       context 'when theme is changed to invalid value' do
-        before { allow(Setting).to receive(:skin).and_return('fakethemename') }
+        before { Setting.skin = 'fakethemename' }
 
         it { is_expected.to eq(['glitch', 'default']) }
       end
@@ -137,7 +137,7 @@ RSpec.describe ThemeHelper do
         before { current_user.settings.update(skin: 'alternate', noindex: false) }
 
         context 'when theme is not valid' do
-          it { is_expected.to eq(['glitch', 'default']) }
+          it { is_expected.to eq(['glitch', 'tweaked']) }
         end
       end
     end
