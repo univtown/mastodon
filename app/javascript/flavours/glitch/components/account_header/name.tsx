@@ -16,6 +16,7 @@ import { useAccount } from '@/flavours/glitch/hooks/useAccount';
 import { useRelationship } from '@/flavours/glitch/hooks/useRelationship';
 import { useAppSelector } from '@/flavours/glitch/store';
 
+import { AccountHandle } from '../account_handle';
 import { FollowsYouBadge } from '../badge';
 import { CopyButton } from '../copy_button';
 import { DisplayName } from '../display_name';
@@ -168,8 +169,9 @@ const AccountNameHelp: FC<{
         onClick={handleClick}
         aria-expanded={open}
         aria-controls={accessibilityId}
+        title={handle}
       >
-        {handle}
+        <AccountHandle acct={`${username}@${domain}`} badgeSize='md' />
         <QuestionIcon
           weight='bold'
           aria-label={intl.formatMessage(messages.nameInfo)}

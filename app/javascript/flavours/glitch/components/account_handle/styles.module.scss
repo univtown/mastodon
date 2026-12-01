@@ -1,0 +1,66 @@
+@use '@/flavours/glitch/styles/mastodon/mixins';
+
+.handle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: bottom;
+}
+
+.username {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  :global(header:has(a[data-main-account-link]:hover) a[data-main-account-link])
+    &,
+  :global(a[data-main-account-link]:hover) & {
+    text-decoration: var(--link-underline-stealthy-hover);
+  }
+}
+
+.badge {
+  @include mixins.type-micro;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 2 auto;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--radius-2);
+  background-color: var(--color-bg-brand-softest);
+  color: var(--color-text-brand);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  vertical-align: middle;
+
+  &::before {
+    @include mixins.high-contrast-outline;
+  }
+}
+
+.sm {
+  padding: var(--space-half) calc(var(--space-1) + var(--space-half));
+}
+
+.md {
+  @include mixins.type-caption;
+
+  font-weight: 500;
+  line-height: 1.2;
+  padding: var(--space-half) var(--space-2);
+}
+
+.badgeLabel {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

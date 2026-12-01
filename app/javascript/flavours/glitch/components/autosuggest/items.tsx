@@ -8,6 +8,7 @@ import { selectPlainAccount } from '@/flavours/glitch/selectors/accounts';
 import { useAppSelector } from '@/flavours/glitch/store';
 import { urlToDomain } from '@/flavours/glitch/utils/links';
 
+import { AccountHandle } from '../account_handle';
 import { Avatar } from '../avatar';
 import { DisplayName } from '../display_name';
 import { Emoji } from '../emoji';
@@ -76,7 +77,9 @@ const AutosuggestAccount: React.FC<{ id: string }> = ({ id }) => {
             </span>
           )}
         </DisplayName>
-        <span className={classes.itemAccountHandle}>{account.acct}</span>
+        <span className={classes.itemAccountHandle}>
+          <AccountHandle acct={account.acct} showLeadingAt={false} />
+        </span>
       </div>
     </>
   );

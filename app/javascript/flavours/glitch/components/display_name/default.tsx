@@ -3,6 +3,7 @@ import type { ComponentPropsWithoutRef, FC } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
+import { AccountHandle } from '../account_handle';
 import { Skeleton } from '../skeleton';
 
 import type { DisplayNameProps } from './index';
@@ -29,13 +30,7 @@ export function useAccountHandle(
     if (account.invalid_handle)
       return intl.formatMessage(messages.invalidHandle);
 
-    let acct = account.acct;
-
-    if (!acct.includes('@') && localDomain) {
-      acct = `${acct}@${localDomain}`;
-    }
-
-    return `@${acct}`;
+    return <AccountHandle acct={account.acct} localDomain={localDomain} />;
   }, [account, localDomain, intl]);
 }
 

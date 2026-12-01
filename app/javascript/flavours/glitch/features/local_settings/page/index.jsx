@@ -26,6 +26,9 @@ const messages = defineMessages({
   rewrite_mentions_no: { id: 'settings.rewrite_mentions_no', defaultMessage: 'Do not rewrite mentions' },
   rewrite_mentions_acct: { id: 'settings.rewrite_mentions_acct', defaultMessage: 'Rewrite with username and domain (when the account is remote)' },
   rewrite_mentions_username: { id: 'settings.rewrite_mentions_username', defaultMessage:  'Rewrite with username' },
+  account_domain_display_university_short_name: { id: 'settings.account_domain_display.university_short_name', defaultMessage: 'University short name' },
+  account_domain_display_instance_name: { id: 'settings.account_domain_display.instance_name', defaultMessage: 'University instance name' },
+  account_domain_display_domain: { id: 'settings.account_domain_display.domain', defaultMessage: 'Instance domain' },
   pop_in_left: { id: 'settings.pop_in_left', defaultMessage: 'Left' },
   pop_in_right: { id: 'settings.pop_in_right', defaultMessage:  'Right' },
   public: { id: 'privacy.public.short', defaultMessage: 'Public' },
@@ -84,6 +87,19 @@ class LocalSettingsPage extends PureComponent {
           onChange={onChange}
         >
           <FormattedMessage id='settings.rewrite_mentions' defaultMessage='Rewrite mentions in displayed statuses' />
+        </LocalSettingsPageItem>
+        <LocalSettingsPageItem
+          settings={settings}
+          item={['account_domain_display']}
+          id='mastodon-settings--account_domain_display'
+          options={[
+            { value: 'university_short_name', message: intl.formatMessage(messages.account_domain_display_university_short_name) },
+            { value: 'instance_name', message: intl.formatMessage(messages.account_domain_display_instance_name) },
+            { value: 'domain', message: intl.formatMessage(messages.account_domain_display_domain) },
+          ]}
+          onChange={onChange}
+        >
+          <FormattedMessage id='settings.account_domain_display' defaultMessage='Account server display' />
         </LocalSettingsPageItem>
         <section>
           <h2><FormattedMessage id='settings.notifications_opts' defaultMessage='Notifications options' /></h2>

@@ -8,6 +8,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { checkDeprecatedLocalSettings } from 'flavours/glitch/actions/local_settings';
 import { hydrateStore } from 'flavours/glitch/actions/store';
 import { connectUserStream } from 'flavours/glitch/actions/streaming';
+import { fetchUnivtownUniversities } from '@/flavours/glitch/reducers/slices/univtown';
 import { BodyScrollLock } from '@/flavours/glitch/hooks/useBodyScrollLock';
 import ErrorBoundary from 'flavours/glitch/components/error_boundary';
 import { FocusTargetProvider } from '@/flavours/glitch/components/navigation_focus_target';
@@ -34,6 +35,7 @@ export default class Mastodon extends PureComponent {
   identity = createIdentityContext(initialState);
 
   componentDidMount() {
+    store.dispatch(fetchUnivtownUniversities());
     if (this.identity.signedIn) {
       this.disconnect = store.dispatch(connectUserStream());
     }

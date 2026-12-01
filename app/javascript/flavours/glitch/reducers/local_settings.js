@@ -14,6 +14,7 @@ const initialState = ImmutableMap({
   show_status_reply_count: true,
   tag_misleading_links: true,
   rewrite_mentions: 'no',
+  account_domain_display: 'university_short_name',
   media     : ImmutableMap({
     letterbox        : true,
     fullwidth        : true,

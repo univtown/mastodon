@@ -72,6 +72,10 @@ namespace :api, format: false do
     resources :preferences, only: [:index]
     resources :donation_campaigns, only: [:index]
 
+    namespace :univtown do
+      resources :universities, only: [:index]
+    end
+
     resources :annual_reports, only: [:index, :show] do
       member do
         post :read
