@@ -5,13 +5,14 @@ import { defineMessages, useIntl } from 'react-intl';
 import { useHistory } from 'react-router-dom';
 
 import { replyComposeById } from '@/mastodon/actions/compose_typed';
+import { AnimatedNumber } from '@/mastodon/components/animated_number';
+import { StatusReblogButton } from '@/mastodon/components/status/action_bar';
 import { useStatusIcons } from '@/mastodon/components/status/hooks';
-import { BoostButton } from '@/mastodon/components/status/legacy/boost_button';
 import OpenInNewIcon from '@/material-icons/400-24px/open_in_new.svg?react';
 import { openModal } from 'mastodon/actions/modal';
 import { IconButton } from 'mastodon/components/icon_button';
 import { useIdentity } from 'mastodon/identity_context';
-import { showInteractionCounts } from 'mastodon/initial_state';
+import { showStatsInFeed } from 'mastodon/initial_state';
 import type { Account } from 'mastodon/models/account';
 import type { Status } from 'mastodon/models/status';
 import { makeGetStatus } from 'mastodon/selectors';
@@ -78,50 +79,52 @@ export const Footer: React.FC<{
     [history, status, account, onClose],
   );
 
-  const { reply, like } = useStatusIcons(statusId);
+  const { reply, like, boost } = useStatusIcons(statusId);
 
   if (!status) {
     return null;
   }
 
+  const showCounters = showStatsInFeed ?? true;
+  const propagationCount =
+    ((status.get('reblogs_count') as number | undefined) ?? 0) +
+    ((status.get('quotes_count') as number | undefined) ?? 0);
+  const countTitle = (title: string, count: number) =>
+    showCounters ? `${title} · ${intl.formatNumber(count)}` : title;
+
   return (
     <div className='picture-in-picture__footer'>
       <IconButton
         className='status__action-bar-button'
-        title={
-          showInteractionCounts
-            ? `${reply.title} · ${intl.formatNumber(reply.counter ?? 0)}`
-            : reply.title
-        }
+        title={countTitle(reply.title, reply.counter ?? 0)}
         active={reply.active}
         icon='reply'
         iconComponent={reply.icon}
         onClick={handleReplyClick}
         counter={
-          showInteractionCounts && (reply.counter ?? 0) > 0
-            ? reply.counter
-            : undefined
+          showCounters && (reply.counter ?? 0) > 0 ? reply.counter : undefined
         }
       />
 
-      <BoostButton counters statusId={statusId} />
+      <StatusReblogButton
+        statusId={statusId}
+        title={countTitle(boost.title, propagationCount)}
+      >
+        {showCounters && propagationCount > 0 && (
+          <AnimatedNumber value={propagationCount} />
+        )}
+      </StatusReblogButton>
 
       <IconButton
         className='status__action-bar-button star-icon'
         animate
         active={like.active}
-        title={
-          showInteractionCounts
-            ? `${like.title} · ${intl.formatNumber(like.counter ?? 0)}`
-            : like.title
-        }
+        title={countTitle(like.title, like.counter ?? 0)}
         icon='star'
         iconComponent={like.icon}
         onClick={like.action}
         counter={
-          showInteractionCounts && (like.counter ?? 0) > 0
-            ? like.counter
-            : undefined
+          showCounters && (like.counter ?? 0) > 0 ? like.counter : undefined
         }
       />
 

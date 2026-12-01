@@ -36,7 +36,6 @@ class UserSettings
     setting :use_system_scrollbars, default: false
     setting :disable_swiping, default: false
     setting :disable_hover_cards, default: false
-    setting :show_interaction_counts, default: true
     setting :delete_modal, default: true
     setting :reblog_modal, default: false
     setting :favourite_modal, default: false
@@ -49,6 +48,8 @@ class UserSettings
     setting :emoji_style, default: 'auto', in: %w(auto native twemoji)
     setting :color_scheme, default: 'auto', in: %w(auto light dark)
     setting :contrast, default: 'auto', in: %w(auto high)
+    setting :theme_color, default: 'indigo' # TODO: dynamic inclusion checking?
+    setting :show_stats_in_feed, default: true
   end
 
   namespace :notification_emails do
@@ -67,6 +68,7 @@ class UserSettings
     setting :appeal, default: true
     setting :software_updates, default: 'critical', in: %w(none critical patch all)
     setting :end_of_support, default: true
+    setting :moderation_suggestions, default: true
   end
 
   namespace :interactions do

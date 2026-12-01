@@ -79,6 +79,10 @@ module User::HasSettings
     settings['skin']
   end
 
+  def setting_theme_color
+    settings['web.theme_color']
+  end
+
   def setting_color_scheme
     settings['web.color_scheme']
   end
@@ -129,10 +133,6 @@ module User::HasSettings
 
   def setting_disable_hover_cards
     settings['web.disable_hover_cards']
-  end
-
-  def setting_show_interaction_counts
-    settings['web.show_interaction_counts']
   end
 
   def setting_always_send_emails

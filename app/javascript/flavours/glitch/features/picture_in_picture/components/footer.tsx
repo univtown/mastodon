@@ -5,13 +5,14 @@ import { defineMessages, useIntl } from 'react-intl';
 import { useHistory } from 'react-router-dom';
 
 import { replyComposeById } from '@/flavours/glitch/actions/compose_typed';
+import { AnimatedNumber } from '@/flavours/glitch/components/animated_number';
+import { StatusReblogButton } from '@/flavours/glitch/components/status/action_bar';
 import { useStatusIcons } from '@/flavours/glitch/components/status/hooks';
-import { BoostButton } from '@/flavours/glitch/components/status/legacy/boost_button';
 import OpenInNewIcon from '@/material-icons/400-24px/open_in_new.svg?react';
 import { openModal } from 'flavours/glitch/actions/modal';
 import { IconButton } from 'flavours/glitch/components/icon_button';
 import { useIdentity } from 'flavours/glitch/identity_context';
-import { showInteractionCounts } from 'flavours/glitch/initial_state';
+import { showStatsInFeed } from 'flavours/glitch/initial_state';
 import type { Account } from 'flavours/glitch/models/account';
 import type { Status } from 'flavours/glitch/models/status';
 import { makeGetStatus } from 'flavours/glitch/selectors';
@@ -82,26 +83,33 @@ export const Footer: React.FC<{
     [history, status, account, onClose],
   );
 
-  const { reply, like } = useStatusIcons(statusId);
-  const showReplyCountLabel = showInteractionCounts && showReplyCount;
+  const { reply, like, boost } = useStatusIcons(statusId);
 
   if (!status) {
     return null;
   }
 
+  const showCounters = showStatsInFeed ?? true;
+  const showReplyCountLabel = showCounters && showReplyCount;
+  const propagationCount =
+    ((status.get('reblogs_count') as number | undefined) ?? 0) +
+    ((status.get('quotes_count') as number | undefined) ?? 0);
+  const countTitle = (title: string, count: number) =>
+    showCounters ? `${title} · ${intl.formatNumber(count)}` : title;
+
   return (
     <div className='picture-in-picture__footer'>
       <IconButton
         className='status__action-bar-button'
-        active={reply.active}
-        icon='reply'
-        iconComponent={reply.icon}
-        onClick={handleReplyClick}
         title={
           showReplyCountLabel
             ? `${reply.title} · ${intl.formatNumber(reply.counter ?? 0)}`
             : reply.title
         }
+        active={reply.active}
+        icon='reply'
+        iconComponent={reply.icon}
+        onClick={handleReplyClick}
         counter={
           showReplyCountLabel && (reply.counter ?? 0) > 0
             ? reply.counter
@@ -109,24 +117,25 @@ export const Footer: React.FC<{
         }
       />
 
-      <BoostButton counters statusId={statusId} />
+      <StatusReblogButton
+        statusId={statusId}
+        title={countTitle(boost.title, propagationCount)}
+      >
+        {showCounters && propagationCount > 0 && (
+          <AnimatedNumber value={propagationCount} />
+        )}
+      </StatusReblogButton>
 
       <IconButton
         className='status__action-bar-button star-icon'
         animate
         active={like.active}
-        title={
-          showInteractionCounts
-            ? `${like.title} · ${intl.formatNumber(like.counter ?? 0)}`
-            : like.title
-        }
+        title={countTitle(like.title, like.counter ?? 0)}
         icon='star'
         iconComponent={like.icon}
         onClick={like.action}
         counter={
-          showInteractionCounts && (like.counter ?? 0) > 0
-            ? like.counter
-            : undefined
+          showCounters && (like.counter ?? 0) > 0 ? like.counter : undefined
         }
       />
 
