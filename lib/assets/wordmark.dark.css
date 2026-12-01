@@ -1,1 +1,7 @@
-/* Not needed */
+svg {
+  color: #f2f2f0;
+}
+
+path[fill='#17795E'] {
+  fill: #3cc796;
+}

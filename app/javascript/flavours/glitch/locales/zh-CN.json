@@ -58,6 +58,7 @@
   "moved_to_warning": "此账户已迁移至 {moved_to_link}，因此可能无法接受新的关注。",
   "navigation_bar.app_settings": "界面调整",
   "navigation_bar.live_feed_bubble": "实时动态（精选站点）",
+  "navigation_bar.powered_by_univtown": "由 {logo}UnivTown 驱动",
   "notification.reaction": "{name} 回应了你的贴文<e>：</e>",
   "notification.reaction.name_and_others_with_link": "{name} 和<a>{count, plural, other {其它 # 人}}</a>回应了你的贴文",
   "notifications.column_settings.filter_bar.show_bar": "显示筛选栏",
