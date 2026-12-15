@@ -32,13 +32,13 @@ module Univtown
         end
 
         def build_callback(index_name, method_name, block)
-          proc do |record|
+          proc do |record = self|
             next unless Univtown::Search.pgroonga?
 
-            ids = ids_for(record, method_name, block)
+            ids = Univtown::Search::Pgroonga::IndexCallbacks.ids_for(record, method_name, block)
             next if ids.empty?
 
-            Buffer.enqueue(index_name, ids)
+            Univtown::Search::Pgroonga::Buffer.enqueue(index_name, ids)
           end
         end
 

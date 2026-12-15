@@ -27,6 +27,17 @@ RSpec.describe Univtown::Search::Pgroonga::IndexCallbacks do
     expect(model_class.callbacks.size).to eq(1)
   end
 
+  it 'resolves ids when executed via instance_exec like ActiveSupport::Callbacks' do
+    described_class.register(model_class, 'accounts', :self)
+    record_class = Struct.new(:id)
+    record = record_class.new(99)
+
+    allow(Univtown::Search::Pgroonga::Buffer).to receive(:enqueue)
+    record.instance_exec(record, &model_class.callbacks.first.last)
+
+    expect(Univtown::Search::Pgroonga::Buffer).to have_received(:enqueue).with('accounts', [99])
+  end
+
   it 'maps public_statuses to the statuses queue' do
     described_class.register(model_class, 'public_statuses', :self)
     record = double(id: 7)
