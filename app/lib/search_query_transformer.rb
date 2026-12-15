@@ -127,6 +127,8 @@ class SearchQueryTransformer < Parslet::Transform
   end
 
   class TermClause
+    HASHTAG_PREFIX = /\A[#＃]/
+
     attr_reader :operator, :term
 
     def initialize(operator, term)
@@ -135,17 +137,25 @@ class SearchQueryTransformer < Parslet::Transform
     end
 
     def to_query
-      if @term.start_with?('#')
-        { match: { tags: { query: @term, operator: 'and' } } }
+      if @term.match?(HASHTAG_PREFIX)
+        { multi_match: { type: 'most_fields', query: @term.sub(HASHTAG_PREFIX, '#'), fields: %w(tags tags.chinese), operator: 'and' } }
       else
-        { multi_match: { type: 'most_fields', query: @term, fields: ['text', 'text.stemmed'], operator: 'and' } }
+        { multi_match: { type: 'most_fields', query: @term, fields: %w(text text.stemmed text.chinese), operator: 'and' } }
       end
     end
   end
 
   class PhraseClause < TermClause
     def to_query
-      { match_phrase: { text: { query: @term } } }
+      {
+        bool: {
+          should: [
+            { match_phrase: { text: { query: @term } } },
+            { match_phrase: { 'text.chinese_phrase' => { query: @term } } },
+          ],
+          minimum_should_match: 1,
+        },
+      }
     end
   end
 

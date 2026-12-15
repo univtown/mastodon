@@ -1154,6 +1154,7 @@ en:
           pending:
             lead:
               analysis_index_mismatch_html: Elasticsearch index analyzer settings are outdated. Please run <code>tootctl search deploy --only-mapping --only=%{mismatched_specifications_indexes_str}</code>
+              analyzer_plugins_missing_html: Elasticsearch is missing required Chinese analyzer plugins (%{missing_plugins_str}). Please install <code>analysis-ik</code> and <code>analysis-stconvert</code> on your cluster
               cluster_health_red_html: Elasticsearch cluster is unhealthy (red status), search features are unavailable
               cluster_health_yellow_html: Elasticsearch cluster is unhealthy (yellow status), you may want to investigate the reason
               index_mismatch_html: Elasticsearch index mappings are outdated. Please run <code>tootctl search deploy --only=%{mismatched_indexes_str}</code>

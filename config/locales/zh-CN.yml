@@ -1135,6 +1135,7 @@ zh-CN:
           pending:
             lead:
               analysis_index_mismatch_html: Elasticsearch 索引分析器设置已过期。请运行 <code>tootctl search deploy --only-mapping --only=%{mismatched_specifications_indexes_str}</code>
+              analyzer_plugins_missing_html: Elasticsearch 缺少中文分词所需的插件（%{missing_plugins_str}）。请在集群中安装 <code>analysis-ik</code> 与 <code>analysis-stconvert</code>
               cluster_health_red_html: Elasticsearch 集群不健康（红色状态），搜索功能不可用
               cluster_health_yellow_html: Elasticsearch 集群不健康（黄色状态），建议你调查原因
               index_mismatch_html: Elasticsearch 索引映射已过期。请运行 <code>tootctl search deploy --only=%{mismatched_indexes_str}</code>

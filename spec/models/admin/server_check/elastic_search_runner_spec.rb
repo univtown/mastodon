@@ -44,10 +44,315 @@ RSpec.describe Admin::ServerCheck::ElasticSearchRunner do
         [AccountsIndex, StatusesIndex, PublicStatusesIndex, InstancesIndex, TagsIndex].each do |index|
           allow(index).to receive(:specification).and_return(instance_double(Chewy::Index::Specification, changed?: false))
         end
+        allow(Chewy.client.nodes).to receive(:info).and_return(
+          'nodes' => {
+            'node-1' => {
+              'name' => 'node-1',
+              'plugins' => [
+                { 'name' => 'analysis-ik' },
+                { 'name' => 'analysis-stconvert' },
+              ],
+            },
+          }
+        )
       end
 
       context 'when everything is setup properly' do
         it { is_expected.to be_ok }
+
+        it 'queries node plugin metadata explicitly' do
+          result
+
+          expect(Chewy.client.nodes).to have_received(:info).with(metric: 'plugins')
+        end
+      end
+
+      context 'when a multi-node cluster has all required plugins on every node' do
+        around do |example|
+          original = ENV.fetch('ES_PRESET', nil)
+          ENV['ES_PRESET'] = 'multiple_node_cluster'
+          example.run
+        ensure
+          ENV['ES_PRESET'] = original
+        end
+
+        before do
+          allow(Chewy.client.cluster).to receive(:health).and_return({ 'status' => 'green', 'number_of_nodes' => 2 })
+          allow(Chewy.client.nodes).to receive(:info).and_return(
+            'nodes' => {
+              'node-1' => {
+                'plugins' => [
+                  { 'name' => 'elasticsearch-analysis-ik' },
+                  { 'name' => 'elasticsearch-analysis-stconvert' },
+                ],
+              },
+              'node-2' => {
+                'plugins' => [
+                  { 'name' => 'elasticsearch-analysis-ik' },
+                  { 'name' => 'elasticsearch-analysis-stconvert' },
+                ],
+              },
+            }
+          )
+        end
+
+        it { is_expected.to be_ok }
+      end
+
+      context 'when the cluster uses OpenSearch plugin names' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_return(
+            'nodes' => {
+              'node-1' => {
+                'plugins' => [
+                  { 'name' => 'opensearch-analysis-ik' },
+                  { 'name' => 'opensearch-analysis-stconvert' },
+                ],
+              },
+            }
+          )
+        end
+
+        it { is_expected.to be_ok }
+      end
+
+      context 'when Chinese analyzer plugins are missing' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_return(
+            'nodes' => {
+              'node-1' => {
+                'plugins' => [
+                  { 'name' => 'analysis-ik' },
+                ],
+              },
+            }
+          )
+        end
+
+        it 'is pending and reports the missing plugins' do
+          expect(result).to be_pending
+
+          expect(result.data).to include(reason: :analyzer_plugins_missing, missing_plugins_str: 'analysis-stconvert')
+        end
+      end
+
+      context 'when a node in a multi-node cluster is missing a required plugin' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_return(
+            'nodes' => {
+              'node-1' => {
+                'plugins' => [
+                  { 'name' => 'analysis-ik' },
+                  { 'name' => 'analysis-stconvert' },
+                ],
+              },
+              'node-2' => {
+                'plugins' => [
+                  { 'name' => 'analysis-ik' },
+                ],
+              },
+            }
+          )
+        end
+
+        it 'is pending and reports the logical plugin missing from any node' do
+          expect(result).to be_pending
+
+          expect(result.data).to include(reason: :analyzer_plugins_missing, missing_plugins_str: 'analysis-stconvert')
+        end
+      end
+
+      context 'when both Chinese analyzer plugins are missing' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_return(
+            'nodes' => {
+              'node-1' => { 'plugins' => [] },
+            }
+          )
+        end
+
+        it 'is pending and reports both plugins comma-separated' do
+          expect(result).to be_pending
+
+          expect(result.data).to include(reason: :analyzer_plugins_missing, missing_plugins_str: 'analysis-ik, analysis-stconvert')
+        end
+      end
+
+      context 'when the nodes list is empty' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_return('nodes' => {})
+        end
+
+        it { is_expected.to be_ok }
+      end
+
+      context 'when the nodes value is nil' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_return('nodes' => nil)
+        end
+
+        it { is_expected.to be_ok }
+      end
+
+      context 'when the nodes info request fails with a connection error' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Faraday::ConnectionFailed.new('connection refused'))
+        end
+
+        it 'returns an error status instead of reporting missing plugins' do
+          expect(result).to be_error
+          expect(result.data).to eq(error: 'connection refused')
+        end
+      end
+
+      context 'when the nodes info request fails with a non-authorization transport error' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Error, 'transport failure')
+        end
+
+        it 'returns an error status' do
+          expect(result).to be_error
+          expect(result.data).to eq(error: 'transport failure')
+        end
+      end
+
+      context 'when the nodes info request is forbidden and analyze succeeds' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+          allow(Chewy.client.indices).to receive(:analyze).and_return({ 'tokens' => [] })
+        end
+
+        it { is_expected.to be_ok }
+
+        it 'falls back to per-plugin analyze probes' do
+          result
+
+          expect(Chewy.client.indices).to have_received(:analyze).with(
+            body: {
+              tokenizer: 'ik_max_word',
+              text: '测试',
+            }
+          )
+          expect(Chewy.client.indices).to have_received(:analyze).with(
+            body: {
+              tokenizer: 'standard',
+              char_filter: [{ type: 'stconvert', convert_type: 't2s' }],
+              text: '繁體',
+            }
+          )
+        end
+      end
+
+      context 'when the nodes info request is unauthorized and analyze succeeds' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Unauthorized, '[401] Unauthorized')
+          allow(Chewy.client.indices).to receive(:analyze).and_return({ 'tokens' => [] })
+        end
+
+        it { is_expected.to be_ok }
+      end
+
+      context 'when the nodes info request and the analyze probe are both unauthorized' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Unauthorized, '[401] Unauthorized')
+          allow(Chewy.client.indices).to receive(:analyze).and_raise(Elastic::Transport::Transport::Errors::Unauthorized, '[401] Unauthorized')
+        end
+
+        it 'skips the plugin check' do
+          expect(result).to be_ok
+        end
+      end
+
+      context 'when the nodes info request and the analyze probe are both forbidden' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+          allow(Chewy.client.indices).to receive(:analyze).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+        end
+
+        it 'skips the plugin check' do
+          expect(result).to be_ok
+        end
+      end
+
+      context 'when the analyze probe reports a missing tokenizer' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+          allow(Chewy.client.indices).to receive(:analyze) do |body:|
+            raise Elastic::Transport::Transport::Errors::BadRequest, '[400] failed to find global tokenizer under [ik_max_word]' if body[:tokenizer] == 'ik_max_word'
+
+            { 'tokens' => [] }
+          end
+        end
+
+        it 'is pending and reports the missing IK plugin' do
+          expect(result).to be_pending
+
+          expect(result.data).to include(reason: :analyzer_plugins_missing, missing_plugins_str: 'analysis-ik')
+        end
+      end
+
+      context 'when the analyze probe reports a missing char filter' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+          allow(Chewy.client.indices).to receive(:analyze) do |body:|
+            raise Elastic::Transport::Transport::Errors::BadRequest, '[400] failed to find global char_filter under [stconvert]' if body[:char_filter].present?
+
+            { 'tokens' => [] }
+          end
+        end
+
+        it 'is pending and reports the missing stconvert plugin' do
+          expect(result).to be_pending
+
+          expect(result.data).to include(reason: :analyzer_plugins_missing, missing_plugins_str: 'analysis-stconvert')
+        end
+      end
+
+      context 'when the analyze probes report both plugins missing' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+          allow(Chewy.client.indices).to receive(:analyze) do |body:|
+            raise Elastic::Transport::Transport::Errors::BadRequest, '[400] failed to find global tokenizer under [ik_max_word]' if body[:tokenizer] == 'ik_max_word'
+
+            raise Elastic::Transport::Transport::Errors::BadRequest, '[400] failed to find global char_filter under [stconvert]'
+          end
+        end
+
+        it 'is pending and reports both missing plugins' do
+          expect(result).to be_pending
+
+          expect(result.data).to include(reason: :analyzer_plugins_missing, missing_plugins_str: 'analysis-ik, analysis-stconvert')
+        end
+      end
+
+      context 'when the analyze probe fails with an unrelated bad request error' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+          allow(Chewy.client.indices).to receive(:analyze).and_raise(
+            Elastic::Transport::Transport::Errors::BadRequest,
+            '[400] x_content_parse_exception: unknown field [char_filter]'
+          )
+        end
+
+        it 'returns an error status' do
+          expect(result).to be_error
+          expect(result.data).to eq(error: '[400] x_content_parse_exception: unknown field [char_filter]')
+        end
+      end
+
+      context 'when the analyze probe fails with a server error' do
+        before do
+          allow(Chewy.client.nodes).to receive(:info).and_raise(Elastic::Transport::Transport::Errors::Forbidden, '[403] Forbidden')
+          allow(Chewy.client.indices).to receive(:analyze).and_raise(
+            Elastic::Transport::Transport::Errors::InternalServerError,
+            '[500] internal server error'
+          )
+        end
+
+        it 'returns an error status' do
+          expect(result).to be_error
+          expect(result.data).to eq(error: '[500] internal server error')
+        end
       end
 
       context 'with running version' do

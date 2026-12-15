@@ -6,8 +6,8 @@ class AccountSuggestions::SimilarProfilesSource < AccountSuggestions::Source
       [
         {
           more_like_this: {
-            fields: %w(text text.stemmed),
-            like: @query.map { |id| { _index: 'accounts', _id: id } },
+            fields: %w(text text.stemmed text.chinese),
+            like: @query.map { |id| { _index: AccountsIndex.index_name, _id: id } },
           },
         },
 
@@ -56,7 +56,7 @@ class AccountSuggestions::SimilarProfilesSource < AccountSuggestions::Source
     else
       []
     end
-  rescue Faraday::ConnectionFailed
+  rescue Faraday::ConnectionFailed, Elastic::Transport::Transport::Error, Errno::ENETUNREACH, OpenSSL::SSL::SSLError
     []
   end
 

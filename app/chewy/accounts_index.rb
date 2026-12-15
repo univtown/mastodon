@@ -95,12 +95,12 @@ class AccountsIndex < Chewy::Index
     field(:last_status_at, type: 'date', value: ->(account) { clamp_date(account.last_status_at || account.created_at) })
     field(:display_name, type: 'text', analyzer: 'verbatim') do
       field :edge_ngram, type: 'text', analyzer: 'edge_ngram', search_analyzer: 'verbatim'
-      field :chinese, type: 'text', analyzer: 'chinese_ik'
+      field :chinese, type: 'text', analyzer: 'chinese_ik_index', search_analyzer: 'chinese_ik_search'
     end
     field(:username, type: 'text', analyzer: 'verbatim', value: ->(account) { [account.username, account.domain].compact.join('@') }) { field :edge_ngram, type: 'text', analyzer: 'edge_ngram', search_analyzer: 'verbatim' }
     field(:text, type: 'text', analyzer: 'verbatim', value: ->(account) { account.searchable_text }) do
       field :stemmed, type: 'text', analyzer: 'natural'
-      field :chinese, type: 'text', analyzer: 'chinese_ik'
+      field :chinese, type: 'text', analyzer: 'chinese_ik_index', search_analyzer: 'chinese_ik_search'
     end
   end
 end

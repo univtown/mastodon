@@ -5,7 +5,7 @@ class TagSearchService < BaseService
 
   def call(query, options = {})
     MastodonOTELTracer.in_span('TagSearchService#call') do |span|
-      @query   = query.strip.delete_prefix('#')
+      @query   = query.strip.sub(/\A[#＃]/, '')
       @offset  = options.delete(:offset).to_i
       @limit   = options.delete(:limit).to_i
       @options = options
@@ -58,7 +58,7 @@ class TagSearchService < BaseService
         query: {
           multi_match: {
             query: @query,
-            fields: %w(name.edge_ngram name),
+            fields: %w(name.edge_ngram name name.chinese_edge_ngram name.chinese name.chinese_words),
             type: 'most_fields',
             operator: 'and',
           },
@@ -105,6 +105,15 @@ class TagSearchService < BaseService
             match: {
               name: {
                 query: @query,
+              },
+            },
+          },
+
+          {
+            match: {
+              'name.chinese' => {
+                query: @query,
+                operator: 'and',
               },
             },
           },

@@ -3,6 +3,46 @@
 require 'rails_helper'
 
 RSpec.describe StatusesIndex do
+  describe 'Chinese search configuration' do
+    it 'defines the Chinese analyzers' do
+      analyzers = described_class.settings_hash.dig(:settings, :analysis, :analyzer)
+
+      expect(analyzers).to include(
+        chinese_ik_index: { tokenizer: 'ik_max_word', char_filter: %w(chinese_t2s) },
+        chinese_ik_search: { tokenizer: 'ik_smart', char_filter: %w(chinese_t2s) },
+        chinese_phrase: { tokenizer: 'uax_url_email', char_filter: %w(chinese_t2s), filter: %w(lowercase) },
+        chinese_hashtag: { tokenizer: 'keyword', char_filter: %w(chinese_t2s), filter: %w(word_delimiter_graph lowercase asciifolding cjk_width) }
+      )
+    end
+
+    it 'preserves the Chinese char filter after merging analyzer settings' do
+      char_filters = described_class.settings_hash.dig(:settings, :analysis, :char_filter)
+
+      expect(char_filters[:chinese_t2s]).to eq(
+        type: 'stconvert',
+        convert_type: 't2s'
+      )
+    end
+
+    it 'maps the Chinese text and tag fields' do
+      properties = described_class.mappings_hash.dig(:mappings, :properties)
+
+      expect(properties.dig(:text, :fields, :chinese)).to include(
+        type: 'text',
+        analyzer: 'chinese_ik_index',
+        search_analyzer: 'chinese_ik_search'
+      )
+      expect(properties.dig(:text, :fields, :chinese_phrase)).to include(
+        type: 'text',
+        analyzer: 'chinese_phrase'
+      )
+      expect(properties.dig(:tags, :fields, :chinese)).to include(
+        type: 'text',
+        analyzer: 'chinese_hashtag'
+      )
+    end
+  end
+
   context 'when elasticsearch is enabled', :search do
     describe 'indexing records' do
       it 'indexes records from scope' do

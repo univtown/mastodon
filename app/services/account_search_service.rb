@@ -144,11 +144,26 @@ class AccountSearchService < BaseService
             },
 
             {
-              match: {
-                display_name: {
-                  query: @query,
-                  analyzer: 'word_join_analyzer',
-                },
+              dis_max: {
+                queries: [
+                  {
+                    match: {
+                      display_name: {
+                        query: @query,
+                        analyzer: 'word_join_analyzer',
+                      },
+                    },
+                  },
+
+                  {
+                    match: {
+                      'display_name.chinese' => {
+                        query: @query,
+                        operator: 'and',
+                      },
+                    },
+                  },
+                ],
               },
             },
 
