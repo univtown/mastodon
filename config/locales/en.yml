@@ -490,6 +490,7 @@ en:
       pending_users_html:
         one: "<strong>%{count}</strong> pending user"
         other: "<strong>%{count}</strong> pending users"
+      pgroonga_storage: PGroonga search
       resolved_reports: reports resolved
       software: Software
       sources: Sign-up sources
@@ -920,13 +921,13 @@ en:
       disabled: Disabled
       enable: Enable
       enabled: Enabled
+      limited_mode_warning: Limited federation mode is enabled. Misconfigured relay settings may cause unintended federation and information exposure.
       opt_in: Opt-in
       opt_out: Opt-out
       pending: Waiting for relay's approval
       save_and_enable: Save and enable
       setup: Setup a relay connection
       signatures_not_enabled: Relays may not work correctly while secure mode or limited federation mode is enabled
-      limited_mode_warning: Limited federation mode is enabled. Misconfigured relay settings may cause unintended federation and information exposure.
       status: Status
       title: Relays
     report_notes:
@@ -1154,6 +1155,7 @@ en:
           pending:
             lead:
               analysis_index_mismatch_html: Elasticsearch index analyzer settings are outdated. Please run <code>tootctl search deploy --only-mapping --only=%{mismatched_specifications_indexes_str}</code>
+              analyzer_plugins_missing_html: Elasticsearch is missing required Chinese analyzer plugins (%{missing_plugins_str}). Please install <code>analysis-ik</code> and <code>analysis-stconvert</code> on your cluster
               cluster_health_red_html: Elasticsearch cluster is unhealthy (red status), search features are unavailable
               cluster_health_yellow_html: Elasticsearch cluster is unhealthy (yellow status), you may want to investigate the reason
               index_mismatch_html: Elasticsearch index mappings are outdated. Please run <code>tootctl search deploy --only=%{mismatched_indexes_str}</code>
@@ -1193,6 +1195,23 @@ en:
             title: Your server is checking the database indexes
           unprocessed:
             title: Your server hasn't checked the database indexes yet
+        pgroonga:
+          error:
+            title: There was an error checking PGroonga configuration
+          ok:
+            title: PGroonga is configured without issues
+          pending:
+            lead:
+              extension_missing_html: The <code>pgroonga</code> extension is not installed. Install it and run <code>tootctl search deploy</code>
+              objects_missing_html: 'The following PGroonga tables or indexes are missing: <code>%{missing_objects_str}</code>. Run <code>tootctl search deploy</code>'
+              schema_missing_html: The PGroonga search schema is missing. Run <code>tootctl search deploy</code>
+              schema_outdated_html: The PGroonga search schema version is %{running_version}, but version %{required_version} is required. Run <code>tootctl search deploy --reset-schema</code>
+              wal_resource_manager_disabled_html: PGroonga WAL resource manager is disabled while replication is configured. Enable <code>pgroonga.enable_wal_resource_manager</code> for reliable replication
+            title: There are issues with PGroonga
+          running:
+            title: The server is checking PGroonga configuration
+          unprocessed:
+            title: The server hasn't checked PGroonga configuration yet
         rules:
           error:
             title: There was an error checking your server rules
@@ -1867,7 +1886,6 @@ en:
       your_appeal_pending: You have submitted an appeal
       your_appeal_rejected: Your appeal has been rejected
   edit_profile:
-    other: Other
     privacy_redesign_body: The choice to show your follows and followers is now made directly from your profile.
     redesign_body: Profile editing can now be accessed directly from the profile page.
     redesign_button: Go there
@@ -2489,6 +2507,7 @@ en:
     edited_at_html: Edited %{date}
     errors:
       in_reply_not_found: The post you are trying to reply to does not appear to exist.
+      quoted_status_not_allowed: The post you are trying to quote does not allow quoting.
       quoted_status_not_found: The post you are trying to quote does not appear to exist.
       quoted_user_not_mentioned: Cannot quote a non-mentioned user in a Private Mention post.
     over_character_limit: character limit of %{max} exceeded
