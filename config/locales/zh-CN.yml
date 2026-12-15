@@ -1136,7 +1136,7 @@ zh-CN:
           pending:
             lead:
               analysis_index_mismatch_html: Elasticsearch 索引分析器设置已过期。请运行 <code>tootctl search deploy --only-mapping --only=%{mismatched_specifications_indexes_str}</code>
-              analyzer_plugins_missing_html: Elasticsearch 缺少中文分词所需的插件（%{missing_plugins_str}）。请在集群中安装 <code>analysis-ik</code> 与 <code>analysis-stconvert</code>
+              analyzer_plugins_missing_html: Elasticsearch 缺少必需的中文分词插件 (%{missing_plugins_str})。请在你的集群上安装 <code>analysis-ik</code> 和 <code>analysis-stconvert</code>
               cluster_health_red_html: Elasticsearch 集群不健康（红色状态），搜索功能不可用
               cluster_health_yellow_html: Elasticsearch 集群不健康（黄色状态），建议你调查原因
               index_mismatch_html: Elasticsearch 索引映射已过期。请运行 <code>tootctl search deploy --only=%{mismatched_indexes_str}</code>
@@ -1180,14 +1180,14 @@ zh-CN:
           error:
             title: 检查 PGroonga 配置时出错
           ok:
-            title: PGroonga 配置无误
+            title: PGroonga 配置正常
           pending:
             lead:
-              extension_missing_html: 尚未安装 <code>pgroonga</code> 扩展。请安装后运行 <code>tootctl search deploy</code>
+              extension_missing_html: 未安装 <code>pgroonga</code> 扩展。请安装它并运行 <code>tootctl search deploy</code>
               objects_missing_html: '缺少以下 PGroonga 表或索引：<code>%{missing_objects_str}</code>。请运行 <code>tootctl search deploy</code>'
-              schema_missing_html: PGroonga 搜索架构缺失。请运行 <code>tootctl search deploy</code>
-              schema_outdated_html: PGroonga 搜索架构版本为 %{running_version}，但需要版本 %{required_version}。请运行 <code>tootctl search deploy --reset-schema</code>
-              wal_resource_manager_disabled_html: 已配置复制但 PGroonga WAL 资源管理器未启用。请启用 <code>pgroonga.enable_wal_resource_manager</code> 以确保复制可靠
+              schema_missing_html: 缺少 PGroonga 搜索模式。请运行 <code>tootctl search deploy</code>
+              schema_outdated_html: PGroonga 搜索模式版本为 %{running_version}，但需要版本 %{required_version}。请运行 <code>tootctl search deploy --reset-schema</code>
+              wal_resource_manager_disabled_html: 已配置复制，但 PGroonga WAL 资源管理器已禁用。请启用 <code>pgroonga.enable_wal_resource_manager</code> 以确保可靠复制
             title: PGroonga 存在问题
           running:
             title: 站点正在检查 PGroonga 配置
@@ -1860,7 +1860,6 @@ zh-CN:
       your_appeal_pending: 你已提交申诉
       your_appeal_rejected: 你的申诉已被驳回
   edit_profile:
-    other: 其它
     privacy_redesign_body: 现在可以直接从你的账户页中选择是否展示你的关注和粉丝。
     redesign_body: 现在可以直接从账户页编辑个人资料。
     redesign_button: 前往此处
@@ -2450,6 +2449,7 @@ zh-CN:
     edited_at_html: 编辑于 %{date}
     errors:
       in_reply_not_found: 你尝试回复的贴文似乎不存在。
+      quoted_status_not_allowed: 你尝试引用的贴文不允许引用。
       quoted_status_not_found: 你尝试引用的贴文似乎不存在。
       quoted_user_not_mentioned: 在私信贴文中，无法引用被未提及的用户。
     over_character_limit: 已超出 %{max} 个字符的限制
