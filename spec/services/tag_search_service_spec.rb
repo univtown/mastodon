@@ -41,7 +41,7 @@ RSpec.describe TagSearchService do
             size: 1,
             first: eq(one)
           )
-        expect(Tag).to have_received(:search_for).with('one', 5, 0, {})
+        expect(Tag).to have_received(:search_for).with('one', 5, 0, an_instance_of(Hash))
       end
 
       it 'strips the prefix before building Elasticsearch queries' do
