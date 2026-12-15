@@ -480,6 +480,7 @@ zh-CN:
         other: "<strong>%{count}</strong> 个待审核话题"
       pending_users_html:
         other: "<strong>%{count}</strong> 位待审核的用户"
+      pgroonga_storage: PGroonga search
       resolved_reports: 已被解决的举报
       software: 软件
       sources: 注册来源
@@ -906,13 +907,13 @@ zh-CN:
       disabled: 已禁用
       enable: 启用
       enabled: 已启用
+      limited_mode_warning: 本实例已经启用白名单联合模式。不当配置中继将可能导致贴文外泄。
       opt_in: 选择加入
       opt_out: 选择退出
       pending: 等待中继批准
       save_and_enable: 保存并启用
       setup: 设置中继连接
       signatures_not_enabled: 启用安全模式或白名单联合模式时，中继可能无法正常工作
-      limited_mode_warning: 本实例已经启用白名单联合模式。不当配置中继将可能导致贴文外泄。
       status: 状态
       title: 中继
     report_notes:
@@ -1135,6 +1136,7 @@ zh-CN:
           pending:
             lead:
               analysis_index_mismatch_html: Elasticsearch 索引分析器设置已过期。请运行 <code>tootctl search deploy --only-mapping --only=%{mismatched_specifications_indexes_str}</code>
+              analyzer_plugins_missing_html: Elasticsearch is missing required Chinese analyzer plugins (%{missing_plugins_str}). Please install <code>analysis-ik</code> and <code>analysis-stconvert</code> on your cluster
               cluster_health_red_html: Elasticsearch 集群不健康（红色状态），搜索功能不可用
               cluster_health_yellow_html: Elasticsearch 集群不健康（黄色状态），建议你调查原因
               index_mismatch_html: Elasticsearch 索引映射已过期。请运行 <code>tootctl search deploy --only=%{mismatched_indexes_str}</code>
@@ -1174,6 +1176,23 @@ zh-CN:
             title: 你的站点正在检查数据库索引
           unprocessed:
             title: 你的站点尚未检查数据库索引
+        pgroonga:
+          error:
+            title: There was an error checking PGroonga configuration
+          ok:
+            title: PGroonga is configured without issues
+          pending:
+            lead:
+              extension_missing_html: The <code>pgroonga</code> extension is not installed. Install it and run <code>tootctl search deploy</code>
+              objects_missing_html: 'The following PGroonga tables or indexes are missing: <code>%{missing_objects_str}</code>. Run <code>tootctl search deploy</code>'
+              schema_missing_html: The PGroonga search schema is missing. Run <code>tootctl search deploy</code>
+              schema_outdated_html: The PGroonga search schema version is %{running_version}, but version %{required_version} is required. Run <code>tootctl search deploy --reset-schema</code>
+              wal_resource_manager_disabled_html: PGroonga WAL resource manager is disabled while replication is configured. Enable <code>pgroonga.enable_wal_resource_manager</code> for reliable replication
+            title: There are issues with PGroonga
+          running:
+            title: The server is checking PGroonga configuration
+          unprocessed:
+            title: The server hasn't checked PGroonga configuration yet
         rules:
           error:
             title: 检查你的站点规则时出错
@@ -1841,7 +1860,6 @@ zh-CN:
       your_appeal_pending: 你已提交申诉
       your_appeal_rejected: 你的申诉已被驳回
   edit_profile:
-    other: 其它
     privacy_redesign_body: 现在可以直接从你的账户页中选择是否展示你的关注和粉丝。
     redesign_body: 现在可以直接从账户页编辑个人资料。
     redesign_button: 前往此处
@@ -2431,6 +2449,7 @@ zh-CN:
     edited_at_html: 编辑于 %{date}
     errors:
       in_reply_not_found: 你尝试回复的贴文似乎不存在。
+      quoted_status_not_allowed: The post you are trying to quote does not allow quoting.
       quoted_status_not_found: 你尝试引用的贴文似乎不存在。
       quoted_user_not_mentioned: 在私信贴文中，无法引用被未提及的用户。
     over_character_limit: 已超出 %{max} 个字符的限制
