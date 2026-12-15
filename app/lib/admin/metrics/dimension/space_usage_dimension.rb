@@ -11,7 +11,7 @@ class Admin::Metrics::Dimension::SpaceUsageDimension < Admin::Metrics::Dimension
   protected
 
   def perform_query
-    [postgresql_size, redis_size, media_size, search_size].compact
+    [postgresql_size, redis_size, media_size, search_size, pgroonga_size].compact
   end
 
   def postgresql_size
@@ -56,7 +56,7 @@ class Admin::Metrics::Dimension::SpaceUsageDimension < Admin::Metrics::Dimension
   end
 
   def search_size
-    return unless Chewy.enabled?
+    return unless Univtown::Search.elasticsearch_active?
 
     client_info = Chewy.client.info
 
@@ -70,6 +70,22 @@ class Admin::Metrics::Dimension::SpaceUsageDimension < Admin::Metrics::Dimension
       human_value: number_to_human_size(value),
     }
   rescue Faraday::ConnectionFailed, Elastic::Transport::Transport::Error
+    nil
+  end
+
+  def pgroonga_size
+    return unless Univtown::Search.pgroonga?
+
+    value = Univtown::Search::Pgroonga::Schema.total_disk_usage_bytes
+
+    {
+      key: 'pgroonga',
+      human_key: I18n.t('admin.dashboard.pgroonga_storage'),
+      value: value.to_s,
+      unit: 'bytes',
+      human_value: number_to_human_size(value),
+    }
+  rescue
     nil
   end
 end

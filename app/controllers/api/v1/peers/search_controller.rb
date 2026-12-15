@@ -25,7 +25,10 @@ class Api::V1::Peers::SearchController < Api::BaseController
   def set_domains
     return if params[:q].blank?
 
-    if Chewy.enabled?
+    if Univtown::Search.pgroonga?
+      @domains = Univtown::Search::Pgroonga::InstanceSearch.new(normalized_domain, limit: LIMIT).call
+      @domains ||= Instance.searchable.domain_starts_with(normalized_domain).limit(LIMIT).pluck(:domain)
+    elsif Univtown::Search.elasticsearch_active?
       @domains = InstancesIndex.query(function_score: {
         query: {
           prefix: {

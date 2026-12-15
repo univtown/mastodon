@@ -160,6 +160,8 @@ class DeleteAccountService < BaseService
     purge_feeds!
     purge_other_associations!
 
+    Univtown::Search::Pgroonga::Syncer.delete_by_account_id!(@account.id) if Univtown::Search.pgroonga?
+
     # This needs to happen *after* delivery of `Delete` activities is scheduled
     @account.reach_filter&.destroy
 
@@ -202,7 +204,8 @@ class DeleteAccountService < BaseService
     @account.favourites.in_batches do |favourites|
       ids = favourites.pluck(:status_id)
       StatusStat.where(status_id: ids).update_all('favourites_count = GREATEST(0, favourites_count - 1)')
-      Chewy.strategy.current.update(StatusesIndex, ids) if Chewy.enabled?
+      Chewy.strategy.current.update(StatusesIndex, ids) if Univtown::Search.elasticsearch_active?
+      Univtown::Search.enqueue('statuses', ids) if Univtown::Search.pgroonga?
       Rails.cache.delete_multi(ids.flat_map { |id| ["v3:statuses/#{id}", "statuses/show:v3:statuses/#{id}"] })
       favourites.delete_all
     end
@@ -212,7 +215,8 @@ class DeleteAccountService < BaseService
     @account.status_reactions.in_batches do |status_reactions|
       ids = status_reactions.pluck(:status_id)
       StatusStat.where(status_id: ids).update_all('reactions_count = GREATEST(0, reactions_count - 1)')
-      Chewy.strategy.current.update(StatusesIndex, ids) if Chewy.enabled?
+      Chewy.strategy.current.update(StatusesIndex, ids) if Univtown::Search.elasticsearch_active?
+      Univtown::Search.enqueue('statuses', ids) if Univtown::Search.pgroonga?
       Rails.cache.delete_multi(ids.map { |id| "statuses/#{id}" })
       status_reactions.delete_all
     end
@@ -220,7 +224,9 @@ class DeleteAccountService < BaseService
 
   def purge_bookmarks!
     @account.bookmarks.in_batches do |bookmarks|
-      Chewy.strategy.current.update(StatusesIndex, bookmarks.pluck(:status_id)) if Chewy.enabled?
+      status_ids = bookmarks.pluck(:status_id)
+      Chewy.strategy.current.update(StatusesIndex, status_ids) if Univtown::Search.elasticsearch_active?
+      Univtown::Search.enqueue('statuses', status_ids) if Univtown::Search.pgroonga?
       bookmarks.delete_all
     end
   end

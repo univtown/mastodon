@@ -57,7 +57,9 @@ class TagsIndex < Chewy::Index
   root date_detection: false do
     field(:name, type: 'text', analyzer: 'content', value: :display_name) do
       field(:edge_ngram, type: 'text', analyzer: 'edge_ngram', search_analyzer: 'content')
-      field(:chinese, type: 'text', analyzer: 'chinese_ik')
+      field(:chinese, type: 'text', analyzer: 'chinese_hashtag')
+      field(:chinese_edge_ngram, type: 'text', analyzer: 'chinese_tag_edge_ngram', search_analyzer: 'chinese_tag_prefix_search')
+      field(:chinese_words, type: 'text', analyzer: 'chinese_ik_index', search_analyzer: 'chinese_ik_search')
     end
     field(:reviewed, type: 'boolean', value: ->(tag) { tag.reviewed? })
     field(:usage, type: 'long', value: ->(tag, crutches) { tag.history.aggregate(crutches.time_period).accounts })

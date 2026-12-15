@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 Chewy.strategy(:mastodon) do
-  Rails.root.glob('db/seeds/*.rb').each do |seed|
-    load seed
+  Univtown::Search::Pgroonga::Buffer.with_buffer do
+    Rails.root.glob('db/seeds/*.rb').each do |seed|
+      load seed
+    end
   end
 end

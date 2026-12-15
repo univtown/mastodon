@@ -20,10 +20,11 @@ class Vacuum::StatusesVacuum
       statuses.direct_visibility
         .includes(mentions: :account)
         .find_each(&:unlink_from_conversations!)
-      if Chewy.enabled?
+      if Univtown::Search.elasticsearch_active?
         remove_from_index(statuses.ids, 'chewy:queue:StatusesIndex')
         remove_from_index(statuses.ids, 'chewy:queue:PublicStatusesIndex')
       end
+      Univtown::Search.enqueue('statuses', statuses.ids) if Univtown::Search.pgroonga?
 
       # Foreign keys take care of most associated records for us.
       # Media attachments will be orphaned.

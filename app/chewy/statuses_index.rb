@@ -73,9 +73,12 @@ class StatusesIndex < Chewy::Index
     field(:account_id, type: 'long')
     field(:text, type: 'text', analyzer: 'verbatim', value: ->(status) { status.searchable_text }) do
       field(:stemmed, type: 'text', analyzer: 'content')
-      field(:chinese, type: 'text', analyzer: 'chinese_ik')
+      field(:chinese, type: 'text', analyzer: 'chinese_ik_index', search_analyzer: 'chinese_ik_search')
+      field(:chinese_phrase, type: 'text', analyzer: 'chinese_phrase')
     end
-    field(:tags, type: 'text', analyzer: 'hashtag', value: ->(status) { status.tags.map(&:display_name) })
+    field(:tags, type: 'text', analyzer: 'hashtag', value: ->(status) { status.tags.map(&:display_name) }) do
+      field(:chinese, type: 'text', analyzer: 'chinese_hashtag')
+    end
     field(:searchable_by, type: 'long', value: ->(status) { status.searchable_by })
     field(:language, type: 'keyword')
     field(:properties, type: 'keyword', value: ->(status) { status.searchable_properties })

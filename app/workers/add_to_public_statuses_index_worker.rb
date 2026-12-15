@@ -13,8 +13,12 @@ class AddToPublicStatusesIndexWorker
 
     return unless @account.indexable?
 
-    with_read_replica do
-      @account.add_to_public_statuses_index!
+    if Univtown::Search.pgroonga?
+      Univtown::Search::Pgroonga::Syncer.sync_account_public_statuses!(account_id)
+    else
+      with_read_replica do
+        @account.add_to_public_statuses_index!
+      end
     end
   rescue ActiveRecord::RecordNotFound
     true

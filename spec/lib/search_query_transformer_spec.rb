@@ -166,6 +166,74 @@ RSpec.describe SearchQueryTransformer do
     end
   end
 
+  context 'with "hello" as a term' do
+    let(:query) { 'hello' }
+
+    it 'queries the Chinese text field alongside the regular text fields' do
+      expect(subject.send(:must_clauses).map(&:to_query)).to contain_exactly({
+        multi_match: {
+          type: 'most_fields',
+          query: 'hello',
+          fields: %w(text text.stemmed text.chinese),
+          operator: 'and',
+        },
+      })
+    end
+  end
+
+  context 'with hashtag terms' do
+    [
+      ['#hello', '#hello'],
+      ['＃hello', '#hello'],
+    ].each do |input, normalized|
+      context "with \"#{input}\"" do
+        let(:query) { input }
+
+        it 'queries both the regular and Chinese tag fields' do
+          expect(subject.send(:must_clauses).map(&:to_query)).to contain_exactly({
+            multi_match: {
+              type: 'most_fields',
+              query: normalized,
+              fields: %w(tags tags.chinese),
+              operator: 'and',
+            },
+          })
+        end
+      end
+    end
+  end
+
+  context 'with a negated full-width hashtag' do
+    let(:query) { 'hello -＃hello' }
+
+    it 'normalizes the full-width hashtag prefix in negated terms' do
+      expect(subject.send(:must_not_clauses).map(&:to_query)).to contain_exactly({
+        multi_match: {
+          type: 'most_fields',
+          query: '#hello',
+          fields: %w(tags tags.chinese),
+          operator: 'and',
+        },
+      })
+    end
+  end
+
+  context 'with a negated phrase' do
+    let(:query) { 'hello -"foo bar"' }
+
+    it 'negates both the regular and Chinese phrase queries' do
+      expect(subject.send(:must_not_clauses).map(&:to_query)).to contain_exactly({
+        bool: {
+          should: [
+            { match_phrase: { text: { query: 'foo bar' } } },
+            { match_phrase: { 'text.chinese_phrase' => { query: 'foo bar' } } },
+          ],
+          minimum_should_match: 1,
+        },
+      })
+    end
+  end
+
   context 'with "hello -world"' do
     let(:query) { 'hello -world' }
 
@@ -213,6 +281,35 @@ RSpec.describe SearchQueryTransformer do
       expect(subject.send(:must_clauses).map(&:term)).to contain_exactly('hello world')
       expect(subject.send(:must_not_clauses)).to be_empty
       expect(subject.send(:filter_clauses)).to be_empty
+    end
+
+    it 'queries both the regular and Chinese phrase fields' do
+      expect(subject.send(:must_clauses).map(&:to_query)).to contain_exactly({
+        bool: {
+          should: [
+            { match_phrase: { text: { query: 'hello world' } } },
+            { match_phrase: { 'text.chinese_phrase' => { query: 'hello world' } } },
+          ],
+          minimum_should_match: 1,
+        },
+      })
+    end
+  end
+
+  context 'with positive and negated phrases' do
+    let(:query) { '"hello world" "foo bar" -"baz qux" -"lorem ipsum"' }
+
+    it 'serializes phrase queries under must and must_not' do
+      query_clause = subject.request.render.dig(:body, :query, :bool)
+
+      expect(query_clause[:must]).to contain_exactly(
+        phrase_query('hello world'),
+        phrase_query('foo bar')
+      )
+      expect(query_clause[:must_not]).to contain_exactly(
+        phrase_query('baz qux'),
+        phrase_query('lorem ipsum')
+      )
     end
   end
 
@@ -264,5 +361,17 @@ RSpec.describe SearchQueryTransformer do
       expect(subject.send(:must_not_clauses)).to be_empty
       expect(subject.send(:filter_clauses).map(&:prefix)).to contain_exactly('from', 'has')
     end
+  end
+
+  def phrase_query(term)
+    {
+      bool: {
+        should: [
+          { match_phrase: { text: { query: term } } },
+          { match_phrase: { 'text.chinese_phrase' => { query: term } } },
+        ],
+        minimum_should_match: 1,
+      },
+    }
   end
 end

@@ -115,4 +115,40 @@ RSpec.describe AccountSearchService do
       expect(results).to eq [account]
     end
   end
+
+  describe AccountSearchService::FullQueryBuilder do
+    subject(:queries) { described_class.new('小明', nil).send(:core_query).dig(:dis_max, :queries) }
+
+    it 'groups the regular and Chinese display name matches in a nested dis_max' do
+      expect(queries).to include(
+        dis_max: {
+          queries: [
+            {
+              match: {
+                display_name: {
+                  query: '小明',
+                  analyzer: 'word_join_analyzer',
+                },
+              },
+            },
+            {
+              match: {
+                'display_name.chinese' => {
+                  query: '小明',
+                  operator: 'and',
+                },
+              },
+            },
+          ],
+        }
+      )
+    end
+
+    it 'keeps display_name as a single competing branch of the outer dis_max' do
+      expect(queries.size).to eq(3)
+      expect(queries.map { |query| query.keys.first }).to eq(%i(match dis_max multi_match))
+      expect(queries.none? { |query| query.key?(:match) && query[:match].key?(:display_name) }).to be(true)
+      expect(queries.none? { |query| query.key?(:match) && query[:match].key?('display_name.chinese') }).to be(true)
+    end
+  end
 end

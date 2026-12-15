@@ -1,56 +1,70 @@
 # frozen_string_literal: true
 
+require_relative 'analysis/language/chinese'
+
 class PublicStatusesIndex < Chewy::Index
   include DatetimeClampingConcern
 
-  settings index: index_preset(refresh_interval: '30s', number_of_shards: 5), analysis: {
-    filter: {
-      english_stop: {
-        type: 'stop',
-        stopwords: '_english_',
-      },
+  LANGUAGES = [
+    Analysis::Language::Chinese,
+  ].freeze
 
-      english_stemmer: {
-        type: 'stemmer',
-        language: 'english',
-      },
+  settings(
+    [
+      {
+        index: index_preset(refresh_interval: '30s', number_of_shards: 5),
+        analysis: {
+          filter: {
+            english_stop: {
+              type: 'stop',
+              stopwords: '_english_',
+            },
 
-      english_possessive_stemmer: {
-        type: 'stemmer',
-        language: 'possessive_english',
-      },
-    },
+            english_stemmer: {
+              type: 'stemmer',
+              language: 'english',
+            },
 
-    analyzer: {
-      verbatim: {
-        tokenizer: 'uax_url_email',
-        filter: %w(lowercase),
-      },
+            english_possessive_stemmer: {
+              type: 'stemmer',
+              language: 'possessive_english',
+            },
+          },
 
-      content: {
-        tokenizer: 'standard',
-        filter: %w(
-          lowercase
-          asciifolding
-          cjk_width
-          elision
-          english_possessive_stemmer
-          english_stop
-          english_stemmer
-        ),
-      },
+          analyzer: {
+            verbatim: {
+              tokenizer: 'uax_url_email',
+              filter: %w(lowercase),
+            },
 
-      hashtag: {
-        tokenizer: 'keyword',
-        filter: %w(
-          word_delimiter_graph
-          lowercase
-          asciifolding
-          cjk_width
-        ),
+            content: {
+              tokenizer: 'standard',
+              filter: %w(
+                lowercase
+                asciifolding
+                cjk_width
+                elision
+                english_possessive_stemmer
+                english_stop
+                english_stemmer
+              ),
+            },
+
+            hashtag: {
+              tokenizer: 'keyword',
+              filter: %w(
+                word_delimiter_graph
+                lowercase
+                asciifolding
+                cjk_width
+              ),
+            },
+          },
+        },
       },
-    },
-  }
+      *LANGUAGES.map(&:settings),
+    ].reduce({}, :deep_merge)
+  )
 
   index_scope ::Status.unscoped
     .kept
@@ -60,8 +74,14 @@ class PublicStatusesIndex < Chewy::Index
   root date_detection: false do
     field(:id, type: 'long')
     field(:account_id, type: 'long')
-    field(:text, type: 'text', analyzer: 'verbatim', value: ->(status) { status.searchable_text }) { field(:stemmed, type: 'text', analyzer: 'content') }
-    field(:tags, type: 'text', analyzer: 'hashtag', value: ->(status) { status.tags.map(&:display_name) })
+    field(:text, type: 'text', analyzer: 'verbatim', value: ->(status) { status.searchable_text }) do
+      field(:stemmed, type: 'text', analyzer: 'content')
+      field(:chinese, type: 'text', analyzer: 'chinese_ik_index', search_analyzer: 'chinese_ik_search')
+      field(:chinese_phrase, type: 'text', analyzer: 'chinese_phrase')
+    end
+    field(:tags, type: 'text', analyzer: 'hashtag', value: ->(status) { status.tags.map(&:display_name) }) do
+      field(:chinese, type: 'text', analyzer: 'chinese_hashtag')
+    end
     field(:language, type: 'keyword')
     field(:properties, type: 'keyword', value: ->(status) { status.searchable_properties })
     field(:created_at, type: 'date', value: ->(status) { clamp_date(status.created_at) })

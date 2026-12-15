@@ -30,8 +30,18 @@ class Admin::ServerCheck < ApplicationRecord
 
   delegate :async?, :sync?, :authorized?, to: :runner
 
+  def self.active_runners
+    return RUNNERS unless Univtown::Search.pgroonga?
+
+    RUNNERS + [Admin::ServerCheck::PgroongaRunner]
+  end
+
+  def self.runners
+    active_runners
+  end
+
   def self.checks
-    keys = RUNNERS.map(&:key)
+    keys = active_runners.map(&:key)
     records = where(key: keys).to_a
 
     missing = keys - records.map(&:key)
@@ -72,7 +82,7 @@ class Admin::ServerCheck < ApplicationRecord
   end
 
   def runner
-    @runner ||= RUNNERS.find { |r| r.key == key }&.new || Admin::ServerCheck::NoopRunner.new
+    @runner ||= self.class.active_runners.find { |r| r.key == key }&.new || Admin::ServerCheck::NoopRunner.new
   end
 
   def key=(value)

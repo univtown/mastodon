@@ -10,7 +10,7 @@ class Admin::Metrics::Dimension::SoftwareVersionsDimension < Admin::Metrics::Dim
   protected
 
   def perform_query
-    [mastodon_version, ruby_version, postgresql_version, redis_version, elasticsearch_version, libvips_version, ffmpeg_version].compact
+    [mastodon_version, ruby_version, postgresql_version, redis_version, elasticsearch_version, pgroonga_version, libvips_version, ffmpeg_version].compact
   end
 
   def mastodon_version
@@ -54,7 +54,7 @@ class Admin::Metrics::Dimension::SoftwareVersionsDimension < Admin::Metrics::Dim
   end
 
   def elasticsearch_version
-    return unless Chewy.enabled?
+    return unless Univtown::Search.elasticsearch_active?
 
     client_info = Chewy.client.info
     version = client_info.dig('version', 'number')
@@ -66,6 +66,22 @@ class Admin::Metrics::Dimension::SoftwareVersionsDimension < Admin::Metrics::Dim
       human_value: version,
     }
   rescue Faraday::ConnectionFailed, Elastic::Transport::Transport::Error
+    nil
+  end
+
+  def pgroonga_version
+    return unless Univtown::Search.pgroonga?
+
+    version = Univtown::Search::Pgroonga::Schema.pgroonga_version
+    return if version.blank?
+
+    {
+      key: 'pgroonga',
+      human_key: 'PGroonga',
+      value: version.to_s,
+      human_value: version.to_s,
+    }
+  rescue
     nil
   end
 

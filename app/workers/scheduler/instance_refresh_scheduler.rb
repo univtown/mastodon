@@ -7,6 +7,10 @@ class Scheduler::InstanceRefreshScheduler
 
   def perform
     Instance.refresh
-    InstancesIndex.sync if Chewy.enabled?
+    if Univtown::Search.pgroonga?
+      Univtown::Search::Pgroonga::Syncer.sync_instances!
+    elsif Univtown::Search.elasticsearch_active?
+      InstancesIndex.sync
+    end
   end
 end
