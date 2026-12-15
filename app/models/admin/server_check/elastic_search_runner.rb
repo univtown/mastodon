@@ -36,7 +36,7 @@ class Admin::ServerCheck::ElasticSearchRunner
   end
 
   def run
-    return ok unless Chewy.enabled?
+    return ok unless Univtown::Search.elasticsearch_active?
 
     severity = :warning
 

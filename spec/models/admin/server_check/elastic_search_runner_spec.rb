@@ -12,6 +12,14 @@ RSpec.describe Admin::ServerCheck::ElasticSearchRunner do
   describe '#run' do
     subject(:result) { runner.run }
 
+    it 'uses the active search backend guard' do
+      allow(Univtown::Search).to receive(:elasticsearch_active?).and_return(false)
+      allow(Chewy).to receive(:enabled?)
+
+      expect(result).to be_ok
+      expect(Chewy).to_not have_received(:enabled?)
+    end
+
     context 'when chewy is not enabled' do
       before do
         allow(Chewy).to receive(:enabled?).and_return(false)

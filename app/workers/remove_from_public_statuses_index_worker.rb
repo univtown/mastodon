@@ -8,7 +8,11 @@ class RemoveFromPublicStatusesIndexWorker
 
     return if account.indexable?
 
-    account.remove_from_public_statuses_index!
+    if Univtown::Search.pgroonga?
+      Univtown::Search::Pgroonga::Syncer.remove_account_public_statuses!(account_id)
+    else
+      account.remove_from_public_statuses_index!
+    end
   rescue ActiveRecord::RecordNotFound
     true
   end

@@ -480,6 +480,7 @@ zh-CN:
         other: "<strong>%{count}</strong> 个待审核话题"
       pending_users_html:
         other: "<strong>%{count}</strong> 位待审核的用户"
+      pgroonga_storage: PGroonga 搜索
       resolved_reports: 已被解决的举报
       software: 软件
       sources: 注册来源
@@ -906,13 +907,13 @@ zh-CN:
       disabled: 已禁用
       enable: 启用
       enabled: 已启用
+      limited_mode_warning: 本实例已经启用白名单联合模式。不当配置中继将可能导致贴文外泄。
       opt_in: 选择加入
       opt_out: 选择退出
       pending: 等待中继批准
       save_and_enable: 保存并启用
       setup: 设置中继连接
       signatures_not_enabled: 启用安全模式或白名单联合模式时，中继可能无法正常工作
-      limited_mode_warning: 本实例已经启用白名单联合模式。不当配置中继将可能导致贴文外泄。
       status: 状态
       title: 中继
     report_notes:
@@ -1175,6 +1176,23 @@ zh-CN:
             title: 你的站点正在检查数据库索引
           unprocessed:
             title: 你的站点尚未检查数据库索引
+        pgroonga:
+          error:
+            title: 检查 PGroonga 配置时出错
+          ok:
+            title: PGroonga 配置无误
+          pending:
+            lead:
+              extension_missing_html: 尚未安装 <code>pgroonga</code> 扩展。请安装后运行 <code>tootctl search deploy</code>
+              objects_missing_html: '缺少以下 PGroonga 表或索引：<code>%{missing_objects_str}</code>。请运行 <code>tootctl search deploy</code>'
+              schema_missing_html: PGroonga 搜索架构缺失。请运行 <code>tootctl search deploy</code>
+              schema_outdated_html: PGroonga 搜索架构版本为 %{running_version}，但需要版本 %{required_version}。请运行 <code>tootctl search deploy --reset-schema</code>
+              wal_resource_manager_disabled_html: 已配置复制但 PGroonga WAL 资源管理器未启用。请启用 <code>pgroonga.enable_wal_resource_manager</code> 以确保复制可靠
+            title: PGroonga 存在问题
+          running:
+            title: 站点正在检查 PGroonga 配置
+          unprocessed:
+            title: 站点尚未检查 PGroonga 配置
         rules:
           error:
             title: 检查你的站点规则时出错

@@ -49,13 +49,17 @@ class AccountSuggestions::SimilarProfilesSource < AccountSuggestions::Source
 
   def get(account, limit: DEFAULT_LIMIT)
     recently_followed_account_ids = account.active_relationships.recent.limit(5).pluck(:target_account_id)
+    return [] if recently_followed_account_ids.empty?
 
-    if Chewy.enabled? && !recently_followed_account_ids.empty?
-      ids_from_es = QueryBuilder.new(recently_followed_account_ids, account).build.limit(limit).hits.pluck('_id').map(&:to_i)
-      base_account_scope(account).where(id: ids_from_es).pluck(:id).zip([key].cycle)
-    else
-      []
-    end
+    ids = if Univtown::Search.pgroonga?
+            Univtown::Search::Pgroonga::SimilarProfilesSearch.new(account, limit: limit).call(recently_followed_account_ids)
+          elsif Univtown::Search.elasticsearch_active?
+            QueryBuilder.new(recently_followed_account_ids, account).build.limit(limit).hits.pluck('_id').map(&:to_i)
+          else
+            return []
+          end
+
+    base_account_scope(account).where(id: ids).pluck(:id).zip([key].cycle)
   rescue Faraday::ConnectionFailed, Elastic::Transport::Transport::Error, Errno::ENETUNREACH, OpenSSL::SSL::SSLError
     []
   end

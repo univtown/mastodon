@@ -8,8 +8,9 @@ class ApplicationRecord < ActiveRecord::Base
   connects_to database: { writing: :primary, reading: :replica } if DatabaseHelper.replica_enabled?
 
   class << self
-    def update_index(_type_name, *_args, &_block)
-      super if Chewy.enabled?
+    def update_index(type_name, *, &block)
+      super if Univtown::Search.elasticsearch_active?
+      Univtown::Search::Pgroonga::IndexCallbacks.register(self, type_name, *, &block) if Univtown::Search.pgroonga?
     end
   end
 

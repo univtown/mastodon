@@ -3,7 +3,7 @@
 namespace :dev do
   desc 'Populate database with test data. Can be run multiple times. Should not be run in production environments'
   task populate_sample_data: :environment do
-    Chewy.strategy(:mastodon) do
+    populate = lambda do
       # Create a valid account to showcase multiple post types
       showcase_account = Account.create_with(username: 'showcase_account').find_or_create_by!(id: 10_000_000)
       showcase_user = User.create_with(
@@ -476,6 +476,10 @@ namespace :dev do
         status_ids: [10_000_028, 10_000_027],
         action_taken_at: nil
       ).find_or_create_by!(account: showcase_sidekick_account, target_account: showcase_account, comment: 'very unique comment')
+    end
+
+    Chewy.strategy(:mastodon) do
+      Univtown::Search::Pgroonga::Buffer.with_buffer(&populate)
     end
   end
 end

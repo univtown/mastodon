@@ -49,4 +49,11 @@ RSpec.describe Admin::Metrics::Dimension::SoftwareVersionsDimension do
       it_behaves_like 'shared behavior'
     end
   end
+
+  describe '#elasticsearch_version' do
+    it 'does not report Elasticsearch when the active backend is not Elasticsearch' do
+      allow(Univtown::Search).to receive(:elasticsearch_active?).and_return(false)
+      expect(subject.send(:elasticsearch_version)).to be_nil
+    end
+  end
 end

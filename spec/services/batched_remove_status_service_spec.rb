@@ -65,6 +65,17 @@ RSpec.describe BatchedRemoveStatusService, :inline_jobs do
       .to have_been_made.at_least_once
   end
 
+  it 'enqueues deleted reblogs together with their original status' do
+    reblog = Fabricate(:status, account: bob, reblog: status_alice_hello, visibility: :public)
+    allow(Univtown::Search).to receive(:pgroonga?).and_return(true)
+    allow(Univtown::Search).to receive(:enqueue)
+
+    subject.call([status_alice_hello])
+
+    expect(Univtown::Search).to have_received(:enqueue)
+      .with('statuses', include(status_alice_hello.id, reblog.id))
+  end
+
   def feed_ids_for(account)
     HomeFeed
       .new(account)

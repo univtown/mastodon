@@ -13,10 +13,11 @@ class TagSearchService < BaseService
       span.add_attributes(
         'search.offset' => @offset,
         'search.limit' => @limit,
-        'search.backend' => Chewy.enabled? ? 'elasticsearch' : 'database'
+        'search.backend' => Univtown::Search.backend_name
       )
 
-      results   = from_elasticsearch if Chewy.enabled?
+      results   = from_pgroonga if Univtown::Search.pgroonga?
+      results ||= from_elasticsearch if Univtown::Search.elasticsearch_active?
       results ||= from_database
 
       span.set_attribute('search.results.count', results.size)
@@ -34,6 +35,18 @@ class TagSearchService < BaseService
     elastic_stoplight_wrapper.run { ensure_exact_match(definition.limit(@limit).offset(@offset).objects.compact) }
   rescue Stoplight::Error::RedLight, Faraday::ConnectionFailed, Parslet::ParseFailed, Errno::ENETUNREACH, OpenSSL::SSL::SSLError, Elastic::Transport::Transport::Error
     nil
+  end
+
+  def from_pgroonga
+    results = Univtown::Search::Pgroonga::TagSearch.new(
+      query: @query,
+      limit: @limit,
+      offset: @offset,
+      exclude_unreviewed: @options[:exclude_unreviewed]
+    ).call
+    return nil if results.nil?
+
+    ensure_exact_match(results)
   end
 
   # Since the ElasticSearch Query doesn't guarantee the exact match will be the

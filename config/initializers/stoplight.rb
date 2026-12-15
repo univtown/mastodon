@@ -27,4 +27,11 @@ Rails.application.reloader.to_prepare do
     threshold: 10,
     tracked_errors: [Faraday::ConnectionFailed, Errno::ENETUNREACH, OpenSSL::SSL::SSLError, Elastic::Transport::Transport::Error]
   )
+
+  Stoplight.register(
+    'search:pgroonga',
+    cool_off_time: 5.minutes.seconds,
+    threshold: 10,
+    tracked_errors: [ActiveRecord::StatementInvalid, ActiveRecord::QueryCanceled, ActiveRecord::ConnectionNotEstablished]
+  )
 end

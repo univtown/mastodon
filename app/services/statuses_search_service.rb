@@ -17,7 +17,7 @@ class StatusesSearchService < BaseService
       span.add_attributes(
         'search.offset' => @offset,
         'search.limit' => @limit,
-        'search.backend' => Chewy.enabled? ? 'elasticsearch' : 'database'
+        'search.backend' => Univtown::Search.backend_name
       )
 
       status_search_results.tap do |results|
@@ -29,6 +29,9 @@ class StatusesSearchService < BaseService
   private
 
   def status_search_results
+    return from_pgroonga if Univtown::Search.pgroonga?
+    return [] unless Univtown::Search.elasticsearch_active?
+
     request             = parsed_query.request
     results             = elastic_stoplight_wrapper.run { request.timeout(ES_QUERY_TIMEOUT).collapse(field: :id).order(id: { order: :desc }).limit(@limit).offset(@offset).objects.compact }
     account_ids         = results.map(&:account_id)
@@ -43,6 +46,10 @@ class StatusesSearchService < BaseService
 
   def parsed_query
     SearchQueryTransformer.new.apply(SearchQueryParser.new.parse(@query), current_account: @account)
+  end
+
+  def from_pgroonga
+    Univtown::Search::Pgroonga::StatusSearch.new(@query, @account, limit: @limit, offset: @offset).call
   end
 
   def convert_deprecated_options!

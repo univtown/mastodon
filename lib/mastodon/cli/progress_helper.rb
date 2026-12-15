@@ -48,11 +48,13 @@ module Mastodon::CLI
             progress.log("Processing #{item.id}") if options[:verbose]
 
             Chewy.strategy(:mastodon) do
-              result = ActiveRecord::Base.connection_pool.with_connection do
-                yield(item)
-              ensure
-                RedisConnection.pool.checkin if Thread.current[:redis]
-                Thread.current[:redis] = nil
+              result = Univtown::Search::Pgroonga::Buffer.with_buffer do
+                ActiveRecord::Base.connection_pool.with_connection do
+                  yield(item)
+                ensure
+                  RedisConnection.pool.checkin if Thread.current[:redis]
+                  Thread.current[:redis] = nil
+                end
               end
 
               aggregate.increment(result) if result.is_a?(Integer)

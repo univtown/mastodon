@@ -5,7 +5,9 @@ class Mastodon::SidekiqMiddleware
 
   def call(_worker_class, job, _queue, &block)
     setup_query_log_tags(job) do
-      Chewy.strategy(:mastodon, &block)
+      Univtown::Search::Pgroonga::Buffer.with_buffer do
+        Chewy.strategy(:mastodon, &block)
+      end
     end
   rescue Mastodon::HostValidationError
     # Do not retry

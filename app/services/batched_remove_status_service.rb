@@ -38,10 +38,11 @@ class BatchedRemoveStatusService < BaseService
 
     # Since we skipped all callbacks, we also need to manually
     # deindex the statuses
-    if Chewy.enabled?
+    if Univtown::Search.elasticsearch_active?
       Chewy.strategy.current.update(StatusesIndex, statuses_and_reblogs)
       Chewy.strategy.current.update(PublicStatusesIndex, statuses_and_reblogs)
     end
+    Univtown::Search.enqueue('statuses', statuses_and_reblogs.flat_map { |status| [status.id, status.reblog_of_id] }.compact.uniq) if Univtown::Search.pgroonga?
 
     return if options[:skip_side_effects]
 

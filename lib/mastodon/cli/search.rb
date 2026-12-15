@@ -20,6 +20,8 @@ module Mastodon::CLI
     option :import, type: :boolean, default: true, desc: 'Import data from the database to the index'
     option :clean, type: :boolean, default: true, desc: 'Remove outdated documents from the index'
     option :reset_chewy, type: :boolean, default: false, desc: "Reset Chewy's internal index"
+    option :reset_schema, type: :boolean, default: false, desc: 'Reset the PGroonga search schema'
+    option :drop, type: :boolean, default: false, desc: 'Drop the PGroonga search schema'
     option :only_mapping, type: :boolean, default: false, desc: 'Update the index specification without re-index'
     desc 'deploy', 'Create or upgrade Elasticsearch indices and populate them'
     long_desc <<~LONG_DESC
@@ -33,6 +35,8 @@ module Mastodon::CLI
       database will be imported into the indices, unless overridden with --no-import.
     LONG_DESC
     def deploy
+      return deploy_pgroonga if Univtown::Search.pgroonga?
+
       verify_deploy_options!
 
       indices = if options[:only]
@@ -125,7 +129,68 @@ module Mastodon::CLI
       ERROR
     end
 
+    desc 'vacuum', 'Optimize PGroonga search indexes'
+    long_desc <<~LONG_DESC
+      Runs PostgreSQL's pgroonga_vacuum() function to clean up unused
+      internal Groonga objects for the PGroonga search schema.
+    LONG_DESC
+    def vacuum
+      fail_with_message 'PGroonga is not enabled' unless Univtown::Search.pgroonga?
+
+      fail_with_message 'PGroonga extension is not installed' unless Univtown::Search::Pgroonga::Schema.vacuum!
+      say('Vacuumed PGroonga search indexes', :green, true)
+    rescue ActiveRecord::StatementInvalid => e
+      fail_with_message "PGroonga vacuum failed: #{e.message}"
+    end
+
     private
+
+    def deploy_pgroonga
+      verify_deploy_options!
+      reset_connection_pools!
+      Univtown::Search::Pgroonga::Connection.reset_pool!(pool_size: options[:concurrency])
+
+      progress = ProgressBar.create(
+        {
+          total: nil,
+          format: '%t%c/%u |%b%i| %e (%r docs/s)',
+          autofinish: false,
+        }.merge(progress_output_options)
+      )
+      last_progress = Hash.new(0)
+
+      deployer = Univtown::Search::Pgroonga::Deployer.new(
+        only: options[:only],
+        import: options[:import] && !options[:only_mapping],
+        clean: options[:clean] && !options[:only_mapping],
+        concurrency: options[:concurrency],
+        batch_size: options[:batch_size],
+        reset: options[:reset_chewy] || options[:reset_schema],
+        drop: options[:drop],
+        progress: lambda do |event, name, *counts|
+          progress.title = event == :import ? "Importing #{name} " : "Cleaning #{name} "
+          current = counts.first.to_i
+          key = [event, name]
+          delta = current - last_progress[key]
+          next unless delta.positive?
+
+          progress.total = nil if progress.total && progress.progress + delta > progress.total
+          progress.progress += delta
+          last_progress[key] = current
+        end
+      )
+
+      result = deployer.deploy!
+      progress.title = 'Done! '
+      progress.finish
+      if result.dropped
+        say('Dropped PGroonga search schema', :green, true)
+      else
+        say("Indexed #{result.indexed} records, de-indexed #{result.removed}", :green, true)
+      end
+    rescue ArgumentError, Univtown::Search::ConfigurationError, ActiveRecord::StatementInvalid => e
+      fail_with_message "PGroonga search deployment failed: #{e.message}"
+    end
 
     def verify_deploy_options!
       verify_deploy_concurrency!

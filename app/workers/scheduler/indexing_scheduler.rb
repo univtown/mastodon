@@ -11,7 +11,12 @@ class Scheduler::IndexingScheduler
   SCAN_BATCH_SIZE = 10 * IMPORT_BATCH_SIZE
 
   def perform
-    return unless Chewy.enabled?
+    if Univtown::Search.pgroonga?
+      Univtown::Search::Pgroonga::Syncer.process_queue!(batch_size: IMPORT_BATCH_SIZE, max_per_run: SCAN_BATCH_SIZE)
+      return
+    end
+
+    return unless Univtown::Search.elasticsearch_active?
 
     indexes.each do |type|
       with_redis do |redis|

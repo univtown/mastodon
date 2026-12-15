@@ -17,19 +17,24 @@ module Account::StatusesSearch
   end
 
   def enqueue_add_to_public_statuses_index
-    return unless Chewy.enabled?
+    return unless Univtown::Search.active?
 
     AddToPublicStatusesIndexWorker.perform_async(id)
   end
 
   def enqueue_remove_from_public_statuses_index
-    return unless Chewy.enabled?
+    return unless Univtown::Search.active?
 
     RemoveFromPublicStatusesIndexWorker.perform_async(id)
   end
 
   def add_to_public_statuses_index!
-    return unless Chewy.enabled?
+    if Univtown::Search.pgroonga?
+      Univtown::Search::Pgroonga::Syncer.sync_account_public_statuses!(id)
+      return
+    end
+
+    return unless Univtown::Search.elasticsearch_active?
 
     statuses.without_reblogs.public_visibility.reorder(nil).find_in_batches do |batch|
       PublicStatusesIndex.import(batch)
@@ -37,7 +42,12 @@ module Account::StatusesSearch
   end
 
   def remove_from_public_statuses_index!
-    return unless Chewy.enabled?
+    if Univtown::Search.pgroonga?
+      Univtown::Search::Pgroonga::Syncer.remove_account_public_statuses!(id)
+      return
+    end
+
+    return unless Univtown::Search.elasticsearch_active?
 
     PublicStatusesIndex.filter(term: { account_id: id }).delete_all
   end

@@ -194,7 +194,7 @@ class AccountSearchService < BaseService
       span.add_attributes(
         'search.offset' => @offset,
         'search.limit' => @limit,
-        'search.backend' => Chewy.enabled? ? 'elasticsearch' : 'database'
+        'search.backend' => Univtown::Search.backend_name
       )
 
       # Trigger searching accounts using providers.
@@ -239,7 +239,8 @@ class AccountSearchService < BaseService
     return [] if limit_for_non_exact_results.zero?
 
     @search_results ||= begin
-      results = from_elasticsearch if Chewy.enabled?
+      results = from_pgroonga if Univtown::Search.pgroonga?
+      results ||= from_elasticsearch if Univtown::Search.elasticsearch_active?
       results ||= from_database
       results
     end
@@ -277,6 +278,14 @@ class AccountSearchService < BaseService
     records
   rescue Stoplight::Error::RedLight, Faraday::ConnectionFailed, Parslet::ParseFailed, Errno::ENETUNREACH, OpenSSL::SSL::SSLError, Elastic::Transport::Transport::Error
     nil
+  end
+
+  def from_pgroonga
+    Univtown::Search::Pgroonga::AccountSearch.new(
+      terms_for_query,
+      account,
+      options.slice(:following, :use_searchable_text)
+    ).call(limit: limit_for_non_exact_results, offset: offset)
   end
 
   def limit_for_non_exact_results

@@ -32,6 +32,10 @@
       cron: '<%= Random.rand(0..59) %> <%= Random.rand(3..5) %> * * *'
       class: Scheduler::VacuumScheduler
       queue: scheduler
+    pgroonga_vacuum_scheduler:
+      cron: '<%= Random.rand(0..59) %> 4 * * *'
+      class: Univtown::Search::PgroongaVacuumScheduler
+      queue: scheduler
     follow_recommendations_scheduler:
       cron: '<%= Random.rand(0..59) %> <%= Random.rand(6..9) %> * * *'
       class: Scheduler::FollowRecommendationsScheduler

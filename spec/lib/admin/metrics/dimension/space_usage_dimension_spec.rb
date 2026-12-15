@@ -47,4 +47,11 @@ RSpec.describe Admin::Metrics::Dimension::SpaceUsageDimension do
       it_behaves_like 'shared behavior'
     end
   end
+
+  describe '#search_size' do
+    it 'does not report Elasticsearch storage when the active backend is not Elasticsearch' do
+      allow(Univtown::Search).to receive(:elasticsearch_active?).and_return(false)
+      expect(subject.send(:search_size)).to be_nil
+    end
+  end
 end

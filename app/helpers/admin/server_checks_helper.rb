@@ -52,6 +52,8 @@ module Admin::ServerChecksHelper
       end
     when 'software_version'
       admin_software_updates_url
+    when 'pgroonga'
+      'https://pgroonga.github.io/' if check.data.stringify_keys['reason'].present?
     end
   end
 
