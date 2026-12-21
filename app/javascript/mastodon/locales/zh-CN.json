@@ -245,7 +245,7 @@
   "account_edit.upload_modal.title_replace.avatar": "更换头像",
   "account_edit.upload_modal.title_replace.header": "更换封面背景图",
   "account_edit.verified_modal.details": "你可以通过验证指向个人网站的链接为你的 Mastodon 账户页增加可信度。以下是它的运作方式：",
-  "account_edit.verified_modal.invisible_link.details": "将链接添加到你的页面头部。关键在于 rel=\"me\"，它可以防止在有用户生成内容的网站上发生身份冒用。你甚至可以在页面头部使用 link 标签来代替 {tag}，但 HTML 必须在不执行 JavaScript 的情况下也能被访问。",
+  "account_edit.verified_modal.invisible_link.details": "Add the link to your header. The important part is {rel} which prevents impersonation on websites with user-generated content. You can even use a link tag in the header of the page instead of {tag}, but the HTML must be accessible without executing JavaScript.",
   "account_edit.verified_modal.invisible_link.summary": "如何让链接不可见？",
   "account_edit.verified_modal.step1.header": "复制下方的 HTML 代码并粘贴到你的网站头部",
   "account_edit.verified_modal.step2.details": "如果你已经将你的网站添加到了自定义字段，你将需要将其删除并重新添加，以触发验证。",

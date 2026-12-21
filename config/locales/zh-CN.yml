@@ -677,24 +677,30 @@ zh-CN:
           title: 调试回调
       providers:
         active: 活跃
+        add_new: Add provider
+        added: The new FASP was added successfully. You can now enable it.
+        adding_failed: The server is either not responding or not a FASP. Please check the hostname.
+        already_exists: FASP could not be added as it already exists.
+        back_to_list: Back to FASP overview
         base_url: 基础 URL
         callback: 回调
         capabilities: 功能
         delete: 删除
         edit: 编辑提供者
-        finish_registration: 完成注册
+        enable: Enable
+        enable_provider: Enable FASP
+        enabled: FASP was enabled successfully.
+        enabling_failed: Enabling the FASP failed. It might be temporarily unavailable.
+        manual_registration_required: FASP required manual registration before it can be enabled.
+        manual_registration_successful: Manual registration with FASP was successful. It can now be enabled.
         name: 名称
         providers: 提供者
-        public_key_fingerprint: 公钥指纹
-        registration_requested: 已请求注册
-        registrations:
-          confirm: 确认
-          description: 你收到了一个 FASP 发起的注册请求。如果你没有发起此请求，请拒绝它。如果你发起了此请求，请在确认注册前仔细比较名称和密钥指纹。
-          reject: 拒绝
-          title: 确认 FASP 注册
+        register: Register
         sign_in: 登录
         status: 状态
         title: 联邦宇宙辅助服务提供者
+        unused_providers: Unused FASPs
+        used_providers: Enabled FASPs
       title: FASP
     follow_recommendations:
       description_html: "<strong>关注推荐可以帮助新用户快速找到有趣的内容</strong>。当一个用户与其它用户的互动不足以形成个性化的关注推荐时，系统会转而推荐这些账户。这些推荐每天会根据特定语言下近期互动最多和本站粉丝数最多的账户混合重新计算。"
@@ -828,6 +834,11 @@ zh-CN:
       delete: 删除
       destroyed_msg: 已成功删除审核订阅
       empty: 尚未订阅任何审核列表。
+      errors:
+        incompatible_format: The document at the provided URL could not be recognized by Mastodon.
+        incompatible_json: The JSON document at the provided URL is not compatible with this version of Mastodon.
+        invalid_json: The JSON document at the provided URL is malformed.
+        unable_to_fetch: There was an error trying to fetch the provided URL.
       last_synced_at: 上次同步于
       list_action: 订阅类型
       list_actions:
@@ -852,6 +863,8 @@ zh-CN:
         apply_advisories: 自动应用通告
         apply_advisories_safely: 自动应用不破坏关系的通告
         apply_retractions: 自动应用撤回
+      preflight:
+        continue: Continue
       priority: 优先级
       priority_hint: 审核订阅按优先级顺序评估，数字较小的订阅会覆盖数字较大的订阅。
       retract_automatically: 自动撤回通告
@@ -861,6 +874,11 @@ zh-CN:
         edit: 编辑订阅
         empty: 此订阅尚无通告。
         title: '审核订阅：%{name}'
+      subscription_type: Subscription type
+      subscription_type_hint: This defines which format and protocol to use to fetch this subscription. This normally should not change over the lifetime of a subscription. Only change if you know what you are doing.
+      subscription_types:
+        csv_list: CSV
+        json: JSON
       tabs:
         logs: 日志
         subscriptions: 订阅

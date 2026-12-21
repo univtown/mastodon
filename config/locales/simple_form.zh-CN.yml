@@ -78,6 +78,9 @@ zh-CN:
       email_domain_block:
         domain: 这可以是邮件地址中显示的域名或其使用的 MX 记录。系统将在用户注册时进行检查。
         with_dns_records: 系统将尝试解析给定域名的 DNS 记录，其解析结果也将被一并屏蔽
+      fasp:
+        provider:
+          hostname: Enter the full hostname of the provider, e.g. `provider.example.com`
       featured_tag:
         name: '以下是你最近最常用的一些话题：'
       filters:
@@ -300,6 +303,9 @@ zh-CN:
         whole_word: 整词匹配
       email_domain_block:
         with_dns_records: 包含该域名的 MX 记录和 IP
+      fasp:
+        provider:
+          hostname: Hostname
       featured_tag:
         name: 话题
       filters:
