@@ -48,7 +48,7 @@ class TagsIndex < Chewy::Index
     ].reduce({}, :deep_merge)
   )
 
-  index_scope ::Tag.listable
+  index_scope ::Tag.listable.indexable
 
   crutch :time_period do
     7.days.ago.to_date..0.days.ago.to_date

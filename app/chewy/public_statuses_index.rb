@@ -79,7 +79,7 @@ class PublicStatusesIndex < Chewy::Index
       field(:chinese, type: 'text', analyzer: 'chinese_ik_index', search_analyzer: 'chinese_ik_search')
       field(:chinese_phrase, type: 'text', analyzer: 'chinese_phrase')
     end
-    field(:tags, type: 'text', analyzer: 'hashtag', value: ->(status) { status.tags.map(&:display_name) }) do
+    field(:tags, type: 'text', analyzer: 'hashtag', value: ->(status) { status.tags.indexable.map(&:display_name) }) do
       field(:chinese, type: 'text', analyzer: 'chinese_hashtag')
     end
     field(:language, type: 'keyword')

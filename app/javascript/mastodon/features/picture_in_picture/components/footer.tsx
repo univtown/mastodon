@@ -22,7 +22,7 @@ import { useAppSelector, useAppDispatch } from 'mastodon/store';
 const messages = defineMessages({
   reply: { id: 'status.reply', defaultMessage: 'Reply' },
   replyAll: { id: 'status.replyAll', defaultMessage: 'Reply to thread' },
-  open: { id: 'status.open', defaultMessage: 'Expand this status' },
+  open: { id: 'status.open', defaultMessage: 'Expand this post' },
 });
 
 type GetStatusSelector = (
@@ -95,7 +95,6 @@ export const Footer: React.FC<{
   return (
     <div className='picture-in-picture__footer'>
       <IconButton
-        className='status__action-bar-button'
         title={countTitle(reply.title, reply.counter ?? 0)}
         active={reply.active}
         icon='reply'
@@ -108,6 +107,7 @@ export const Footer: React.FC<{
 
       <StatusReblogButton
         statusId={statusId}
+        className='boost-button'
         title={countTitle(boost.title, propagationCount)}
       >
         {showCounters && propagationCount > 0 && (
@@ -116,7 +116,6 @@ export const Footer: React.FC<{
       </StatusReblogButton>
 
       <IconButton
-        className='status__action-bar-button star-icon'
         animate
         active={like.active}
         title={countTitle(like.title, like.counter ?? 0)}
@@ -130,7 +129,6 @@ export const Footer: React.FC<{
 
       {withOpenButton && (
         <IconButton
-          className='status__action-bar-button'
           title={intl.formatMessage(messages.open)}
           icon='external-link'
           iconComponent={OpenInNewIcon}
