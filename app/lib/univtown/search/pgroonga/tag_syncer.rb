@@ -9,6 +9,7 @@ module Univtown
         PRIMARY_KEY = 'tag_id'
         CONFLICT_COLUMN = 'tag_id'
         INTEGER_PRIMARY_KEY = true
+        MAX_DISPLAY_NAME_BYTESIZE = 2048
 
         COLUMNS = %w(
           tag_id
@@ -19,7 +20,7 @@ module Univtown
         ).freeze
 
         def import_scope
-          Tag.listable
+          eligible_scope
         end
 
         def build_document(tag)
@@ -46,7 +47,7 @@ module Univtown
           requested_ids = normalize_ids(ids)
           return { indexed: 0, removed: 0 } if requested_ids.empty?
 
-          tags = Tag.listable.where(id: requested_ids).to_a
+          tags = eligible_scope.where(id: requested_ids).to_a
           documents = tags.map { |tag| build_document(tag) }
           document_ids = documents.pluck(:tag_id)
           delete_ids = requested_ids - document_ids
@@ -60,8 +61,16 @@ module Univtown
           requested_ids = normalize_ids(ids)
           return [] if requested_ids.empty?
 
-          eligible_ids = Tag.listable.where(id: requested_ids).pluck(:id)
+          eligible_ids = eligible_scope.where(id: requested_ids).pluck(:id)
           requested_ids - eligible_ids
+        end
+
+        private
+
+        def eligible_scope
+          Tag.listable
+            .indexable
+            .where('OCTET_LENGTH(COALESCE(tags.display_name, tags.name)) <= ?', MAX_DISPLAY_NAME_BYTESIZE)
         end
       end
     end

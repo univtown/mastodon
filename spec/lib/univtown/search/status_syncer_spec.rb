@@ -63,6 +63,69 @@ RSpec.describe Univtown::Search::Pgroonga::StatusSyncer do
 
       expect(syncer.build_document(status)).to include(is_public: false)
     end
+
+    it 'excludes tags whose names exceed the hashtag length limit' do
+      overlong_ascii = double(
+        name: 'a' * (Tag::HASHTAG_LENGTH_LIMIT + 1),
+        display_name: 'a' * (Tag::HASHTAG_LENGTH_LIMIT + 1)
+      )
+      overlong_cjk = double(
+        name: "#{'繁體' * (Tag::HASHTAG_LENGTH_LIMIT / 2)}繁",
+        display_name: "#{'繁體' * (Tag::HASHTAG_LENGTH_LIMIT / 2)}繁"
+      )
+      divergent_name = double(
+        name: 'a' * (Tag::HASHTAG_LENGTH_LIMIT + 1),
+        display_name: '短標籤'
+      )
+      allow(status).to receive(:tags).and_return([tag, overlong_ascii, overlong_cjk, divergent_name])
+
+      expect(syncer.build_document(status)).to include(tags: ['测试'])
+    end
+
+    it 'excludes tags whose normalized display names exceed the GIN byte limit' do
+      oversized_display_name = double(
+        name: 'uniq',
+        display_name: "uniq#{'ﾞ' * 1000}"
+      )
+      allow(status).to receive(:tags).and_return([tag, oversized_display_name])
+
+      expect(syncer.build_document(status)).to include(tags: ['测试'])
+    end
+
+    it 'includes and normalizes tags at the hashtag length limit' do
+      ascii_boundary = double(
+        name: 'a' * Tag::HASHTAG_LENGTH_LIMIT,
+        display_name: 'a' * Tag::HASHTAG_LENGTH_LIMIT
+      )
+      cjk_boundary = double(
+        name: '繁體' * (Tag::HASHTAG_LENGTH_LIMIT / 2),
+        display_name: '繁體' * (Tag::HASHTAG_LENGTH_LIMIT / 2)
+      )
+      allow(status).to receive(:tags).and_return([tag, ascii_boundary, cjk_boundary])
+
+      expected_tags = [
+        '测试',
+        'a' * Tag::HASHTAG_LENGTH_LIMIT,
+        '繁体' * (Tag::HASHTAG_LENGTH_LIMIT / 2),
+      ]
+
+      expect(syncer.build_document(status)[:tags]).to eq(expected_tags)
+    end
+
+    it 'excludes tags with a nil name' do
+      nil_name_tag = double(name: nil, display_name: '繁體')
+      allow(status).to receive(:tags).and_return([tag, nil_name_tag])
+
+      expect(syncer.build_document(status)).to include(tags: ['测试'])
+    end
+
+    it 'falls back to display_name when the tag does not respond to name' do
+      short_tag = double(display_name: '繁體')
+      overlong_tag = double(display_name: 'a' * (Tag::HASHTAG_LENGTH_LIMIT + 1))
+      allow(status).to receive(:tags).and_return([short_tag, overlong_tag])
+
+      expect(syncer.build_document(status)).to include(tags: ['繁体'])
+    end
   end
 
   describe '#sync_ids' do

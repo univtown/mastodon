@@ -9,6 +9,7 @@ module Univtown
         PRIMARY_KEY = 'status_id'
         CONFLICT_COLUMN = 'status_id'
         INTEGER_PRIMARY_KEY = true
+        MAX_TAG_BYTESIZE = 2048
 
         COLUMNS = %w(
           status_id
@@ -58,7 +59,7 @@ module Univtown
             searchable_by: searchable_by,
             language: status.language,
             properties: status.searchable_properties,
-            tags: status.tags.map { |tag| ChineseNormalizer.normalize_tag(tag.display_name) }.reject(&:empty?).uniq,
+            tags: indexable_tags(status),
             text_raw: text_raw,
             text_normalized: ChineseNormalizer.to_simplified(text_raw).to_s,
             created_at: status.created_at,
@@ -158,6 +159,29 @@ module Univtown
           end
 
           requested_ids - eligible_ids
+        end
+
+        private
+
+        def indexable_tags(status)
+          status.tags.each_with_object([]) do |tag, result|
+            next unless indexable_tag?(tag)
+
+            normalized = ChineseNormalizer.normalize_tag(tag.display_name)
+            next if normalized.empty? || normalized.bytesize > MAX_TAG_BYTESIZE
+
+            result << normalized
+          end.uniq
+        end
+
+        def indexable_tag?(tag)
+          if tag.respond_to?(:name)
+            return false if tag.name.nil?
+
+            tag.name.to_s.length <= Tag::HASHTAG_LENGTH_LIMIT
+          else
+            tag.display_name.to_s.length <= Tag::HASHTAG_LENGTH_LIMIT
+          end
         end
       end
     end
